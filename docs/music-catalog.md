@@ -110,7 +110,30 @@ retained in history and newly created playlist references. Derived legacy fields
 are tracked and re-resolved from the index, so a cached classification never
 becomes a permanent publisher-provided genre or masks a later correction.
 
+## Playlists and publisher storage
+
+Search pages through unblocked PLAYLIST metadata matching `earbump_playlist_`.
+Filtering happens locally, including when the search box is empty. Home
+shuffles that list once per visit. Only opening or suggesting a playlist
+requires its full document. Publisher and identifier together identify it.
+
+Pre-download requests up to two distinct AUDIO resources at once, checks for
+READY on the connected node and continues across page changes while the app
+is open. It makes no follow requests. Stopping prevents more requests from
+being scheduled. A node may finish work already requested or prune data later.
+
+Follow publisher first estimates published bytes by exact name across all QDN
+services. Unknown sizes and incomplete scans are labelled. This estimate
+includes resources already present and excludes future publications and
+storage overhead. Only after confirmation does the app ask Hub to check
+`followedNames`, add a missing name, and verify membership. This list is
+shared by apps on the node. Manage existing follows in Hub’s Node Manager.
+
 ## New ear-bump songs
+
+Choose one of the grouped genres in `src/utils/uploadGenres.ts` or select
+Other. This restriction applies to new uploads. Search preserves historical
+publisher tags and legacy classifications.
 
 Core's AUDIO payload remains the binary audio file. Core transaction metadata
 supports title, description, tags and category; arbitrary custom JSON fields

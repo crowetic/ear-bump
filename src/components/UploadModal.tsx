@@ -1,3 +1,4 @@
+import { isUploadGenre, uploadGenres } from '../utils/uploadGenres';
 import { useEmbeddedCover, usePreview } from '../hooks/useEmbeddedCover';
 import ShortUniqueId from 'short-unique-id';
 import { useState } from 'react';
@@ -57,7 +58,7 @@ const UploadModal = () => {
     if (!username) { toast.error('Please authenticate'); return; }
     const songFile = values.song?.[0];
     const imageFile = values.image?.[0] || (songFile === audio ? cover : undefined);
-    if (!songFile || !imageFile || !values.title.trim() || !values.author.trim() || !values.genre.trim()) {
+    if (!songFile || !imageFile || !values.title.trim() || !values.author.trim() || !isUploadGenre(values.genre)) {
       toast.error('Please add a title, artist, genre, audio file and cover.'); return;
     }
     setIsLoading(true);
@@ -79,7 +80,7 @@ const UploadModal = () => {
       const song: Song = {
         id: identifier, name: username, service: 'AUDIO', source: 'ear-bump',
         title: values.title.trim(), author: values.author.trim(), artist: values.author.trim(),
-        album: values.album.trim() || undefined, genre: values.genre.trim(), mood: values.mood.trim() || undefined,
+        album: values.album.trim() || undefined, genre: values.genre, mood: values.mood.trim() || undefined,
         description: values.description.trim(), bpm, duration, releaseDate, explicit: values.explicit,
         tags: [...new Set(values.tags.split(',').map((tag) => tag.trim()).filter(Boolean))],
         created: now, updated: now,
@@ -112,10 +113,21 @@ const UploadModal = () => {
   return <Modal title="Add a song" description="Choose an audio file to use its embedded cover, or select your own image."
     isOpen={uploadModal.isOpen} onChange={onChange}>
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-y-4">
-      {(['title', 'author', 'genre'] as const).map((field) => <label key={field} className="text-sm text-neutral-300">
-        {field === 'author' ? 'Artist' : field === 'title' ? 'Song title' : 'Genre'} *
+      {(['title', 'author'] as const).map((field) => <label key={field} className="text-sm text-neutral-300">
+        {field === 'author' ? 'Artist' : 'Song title'} *
         <Input disabled={isLoading} {...register(field, { required: true, maxLength: field === 'title' ? 35 : 100 })} required />
       </label>)}
+      <label className="text-sm text-neutral-300">Genre *
+        <select {...register('genre', { required: true, validate: isUploadGenre })} required disabled={isLoading}
+          className="mt-1 w-full rounded-md border border-transparent bg-neutral-700 p-3 text-sm text-white focus:border-emerald-400">
+          <option value="" disabled>Choose a genre</option>
+          {Object.entries(uploadGenres).map(([group, genres]) => (
+            <optgroup key={group} label={group}>
+              {genres.map(genre => <option key={genre} value={genre}>{genre}</option>)}
+            </optgroup>
+          ))}
+        </select>
+      </label>
       <details className="text-sm text-neutral-300"><summary className="cursor-pointer text-emerald-300">More song details</summary>
         <div className="mt-3 flex flex-col gap-3">
           {(['album', 'description', 'mood', 'tags'] as const).map((field) => <label key={field}>

@@ -1,3 +1,6 @@
+import FollowPublisher from './FollowPublisher';
+import { PlaylistDownloadButton } from './PlaylistDownloads';
+import type { Song } from '../types';
 import { AiFillEdit, AiFillHeart, AiOutlineHeart } from 'react-icons/ai';
 import { FaPlay } from 'react-icons/fa';
 import Header from './Header';
@@ -7,6 +10,7 @@ import radioImg from '../assets/img/radio-cassette.webp';
 
 interface PlaylistHeaderProps {
   playlist: PlayList | null;
+  songs: Song[];
   isLiked: boolean;
   storageReady: boolean;
   canEdit: boolean;
@@ -15,7 +19,7 @@ interface PlaylistHeaderProps {
   onEdit: () => void;
 }
 
-const PlaylistHeader = ({ playlist, isLiked, storageReady, canEdit, onPlay, onLike, onEdit }: PlaylistHeaderProps) => {
+const PlaylistHeader = ({ playlist, songs, isLiked, storageReady, canEdit, onPlay, onLike, onEdit }: PlaylistHeaderProps) => {
   const Heart = isLiked ? AiFillHeart : AiOutlineHeart;
   return (
     <Header className="from-emerald-900/70 to-neutral-900">
@@ -37,6 +41,8 @@ const PlaylistHeader = ({ playlist, isLiked, storageReady, canEdit, onPlay, onLi
             className="flex items-center gap-3 rounded-full bg-emerald-500 px-6 py-3 font-semibold text-white shadow-lg shadow-emerald-500/25 transition-all hover:bg-emerald-400 active:scale-[0.97] active:bg-emerald-600 disabled:opacity-50"><FaPlay size={20} />Play All</button>
           <button type="button" disabled={!storageReady} onClick={onLike} aria-label={isLiked ? 'Unlike playlist' : 'Like playlist'} aria-pressed={isLiked}
             className={`p-2 transition-colors hover:text-emerald-400 disabled:opacity-50 ${isLiked ? 'text-emerald-500' : 'text-neutral-300'}`}><Heart size={24} /></button>
+          <PlaylistDownloadButton title={playlist.title} songs={songs} />
+          {playlist.user && <FollowPublisher name={playlist.user} />}
           {canEdit && <button type="button" onClick={onEdit} aria-label="Edit playlist" className="p-2 text-neutral-300 transition-colors hover:text-white"><AiFillEdit size={24} /></button>}
         </div>
       </> : <MediaSkeleton layout="list" count={1} />}

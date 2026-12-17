@@ -1,3 +1,4 @@
+import { playlistKey } from '../../utils/playlistSearch';
 import { coverKey } from '../../utils/coverKey';
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 import { Song } from '../../types'
@@ -28,7 +29,6 @@ interface GlobalState {
   songListRecent: Song[]
   songListQueried: Song[]
   queriedValue: string;
-  queriedValuePlaylist: string;
   playbackRequest: number
   lastHistoryRequest: number
   recentlyPlayed: PlaybackHistoryEntry[]
@@ -47,9 +47,6 @@ interface GlobalState {
   playlists: PlayList[]
   myPlaylists: PlayList[]
   playlistHash: Record<string, PlayList>
-  playlistQueried: PlayList[]
-  isQueryingPlaylist: boolean
-  randomPlaylist: null | PlayList
 }
 
 export interface PlayList extends ResourceBase {
@@ -112,7 +109,6 @@ const initialState: GlobalState = {
   songListRecent: [],
   songListQueried: [],
   queriedValue: "",
-  queriedValuePlaylist: "",
   playbackRequest: 0,
   lastHistoryRequest: -1,
   recentlyPlayed: [],
@@ -130,10 +126,7 @@ const initialState: GlobalState = {
   playlists: [],
   myPlaylists: [],
   playlistHash: {},
-  playlistQueried: [],
-  isQueryingPlaylist: false,
   favoritesPlaylist: null,
-  randomPlaylist: null
 }
 
 export const globalSlice = createSlice({
@@ -204,7 +197,7 @@ export const globalSlice = createSlice({
     },
     upsertPlaylists: (state, action: PayloadAction<PlayList[]>) => {
       action.payload.forEach((playlist: PlayList) => {
-        const index = state.playlists.findIndex((p) => p.id === playlist.id)
+        const index = state.playlists.findIndex((p) => playlistKey(p) === playlistKey(playlist))
         if (index !== -1) {
           state.playlists[index] = playlist
         } else {
@@ -214,7 +207,7 @@ export const globalSlice = createSlice({
     },
     upsertMyPlaylists: (state, action: PayloadAction<PlayList[]>) => {
       action.payload.forEach((playlist: PlayList) => {
-        const index = state.myPlaylists.findIndex((p) => p.id === playlist.id)
+        const index = state.myPlaylists.findIndex((p) => playlistKey(p) === playlistKey(playlist))
         if (index !== -1) {
           state.myPlaylists[index] = playlist
         } else {
@@ -234,16 +227,6 @@ export const globalSlice = createSlice({
           state.songListQueried[index] = song
         } else {
           state.songListQueried.push(song)
-        }
-      })
-    },
-    upsertQueriedPlaylist: (state, action) => {
-      action.payload.forEach((playlist: PlayList) => {
-        const index = state.playlistQueried.findIndex((p) => p.id === playlist.id)
-        if (index !== -1) {
-          state.playlistQueried[index] = playlist
-        } else {
-          state.playlistQueried.push(playlist)
         }
       })
     },
@@ -292,12 +275,6 @@ export const globalSlice = createSlice({
     resetQueriedList: (state) => {
       state.songListQueried = []
     },
-    resetQueriedListPlaylist: (state) => {
-      state.playlistQueried = []
-    },
-    setQueriedValuePlaylist: (state, action) => {
-      state.queriedValuePlaylist = action.payload
-    },
     setFavSong: (state, action) => {
       if (state.favorites) {
         const song = action.payload
@@ -332,7 +309,7 @@ export const globalSlice = createSlice({
       if (state.favoritesPlaylist) {
         const playlist = action.payload
 
-        state.favoritesPlaylist = state.favoritesPlaylist.filter((play) => play.id !== playlist.id)
+        state.favoritesPlaylist = state.favoritesPlaylist.filter((play) => playlistKey(play) !== playlistKey(playlist))
       }
 
     },
@@ -350,13 +327,7 @@ export const globalSlice = createSlice({
     },
     addToPlaylistHashMap: (state, action) => {
       const playlist = action.payload
-      state.playlistHash[playlist.id] = playlist
-    },
-    setIsQueryingPlaylist: (state, action) => {
-      state.isQueryingPlaylist = action.payload
-    },
-    setRandomPlaylist: (state, action) => {
-      state.randomPlaylist = action.payload
+      state.playlistHash[playlistKey(playlist)] = playlist
     },
   },
   extraReducers: (builder) => {
@@ -409,15 +380,10 @@ export const {
   setNewPlayList,
   upsertPlaylists,
   addToPlaylistHashMap,
-  upsertQueriedPlaylist,
-  setQueriedValuePlaylist,
-  resetQueriedListPlaylist,
-  setIsQueryingPlaylist,
   upsertMyPlaylists,
   setFavoritesFromStoragePlaylists,
   setFavPlaylist,
   removeFavPlaylist,
-  setRandomPlaylist
 } = globalSlice.actions
 
 export default globalSlice.reducer

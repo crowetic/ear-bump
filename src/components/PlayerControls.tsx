@@ -1,3 +1,4 @@
+import FollowPublisher from './FollowPublisher';
 import { useDispatch, useSelector } from 'react-redux';
 import type { RootState } from '../state/store';
 import { setPreload } from '../state/features/globalSlice';
@@ -12,6 +13,7 @@ const PlayerControls = () => {
   const dispatch = useDispatch();
   const preload = useSelector((state: RootState) => state.global.preload);
   const queueId = useId();
+  const publisher = queue.find(song => song.id === currentSong)?.name;
   const RepeatIcon = repeat === 'one' ? BsRepeat1 : BsRepeat;
 
   return (
@@ -39,6 +41,7 @@ const PlayerControls = () => {
             <h2 className="font-semibold text-white">Queue ({queue.length})</h2>
             <button type="button" aria-label="Close queue" onClick={() => setQueueOpen(false)} className="text-neutral-300 hover:text-white">✕</button>
           </div>
+          {publisher && <FollowPublisher name={publisher} />}
           <label className="mb-2 flex items-center gap-2 text-sm">
             <input type="checkbox" checked={preload} onChange={event => dispatch(setPreload(event.target.checked))} />
             Prepare next two tracks on QDN

@@ -21,6 +21,7 @@ const Modal: React.FC<ModalProps> = ({
       <Dialog.Portal>
         <Dialog.Overlay 
           className="
+            z-50
             bg-neutral-900/90 
             backdrop-blur-sm 
             fixed 
@@ -30,6 +31,7 @@ const Modal: React.FC<ModalProps> = ({
         <Dialog.Content
           className="
             fixed 
+            z-50
             drop-shadow-md 
             border 
             border-neutral-700 

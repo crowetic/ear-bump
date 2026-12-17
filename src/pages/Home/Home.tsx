@@ -16,22 +16,22 @@ import { RootState } from '../../state/store';
 import { useFetchSongs } from '../../hooks/fetchSongs';
 import useOnPlay from '../../hooks/useOnPlay';
 import useSongCatalog from '../../hooks/useSongCatalog';
-import { PlaylistStandalone } from '../Playlist/PlaylistStandalone';
+import { PlaylistSuggestions } from './PlaylistSuggestions';
 
 export const Home = () => {
   const { songListRecent, recentlyPlayed, favorites, favoriteList, myPlaylists, favoritesPlaylist,
-    randomPlaylist, currentSong, imageCoverHash, accountStorageReady } = useSelector((state: RootState) => ({
+    currentSong, imageCoverHash, accountStorageReady } = useSelector((state: RootState) => ({
       songListRecent: state.global.songListRecent, recentlyPlayed: state.global.recentlyPlayed,
       favorites: state.global.favorites, favoriteList: state.global.favoriteList,
       myPlaylists: state.global.myPlaylists, favoritesPlaylist: state.global.favoritesPlaylist,
-      randomPlaylist: state.global.randomPlaylist, currentSong: state.global.currentSong,
+      currentSong: state.global.currentSong,
       imageCoverHash: state.global.imageCoverHash, accountStorageReady: state.global.accountStorageReady
     }), shallowEqual);
   const user = useSelector((state: RootState) => state.auth.user);
   const currentTrack = useSelector((state: RootState) => state.global.nowPlayingPlaylist.find(song => song.id === currentSong));
   const currentCover = currentTrack && imageCoverHash[coverKey(currentTrack.name, currentTrack.id)];
   const catalog = useSongCatalog();
-  const { getRecentSongs, getRandomPlaylist, getMyPlaylists } = useFetchSongs();
+  const { getRecentSongs, getMyPlaylists } = useFetchSongs();
   const requested = useRef(false);
   const requestedOwner = useRef<string>();
   const [checkedOwner, setCheckedOwner] = useState<string>();
@@ -50,8 +50,6 @@ export const Home = () => {
     requested.current = true;
     void getRecentSongs(0, 20).finally(() => setLoading(false));
   }, [getRecentSongs, songListRecent.length]);
-
-  useEffect(() => { void getRandomPlaylist(); }, [getRandomPlaylist]);
 
   useEffect(() => {
     if (!user?.name || requestedOwner.current === user.name) return;
@@ -94,10 +92,7 @@ export const Home = () => {
           {newest.map((song) => <div key={song.id} className="w-40 shrink-0"><SongItem data={song} onClick={playNewest} /></div>)}
         </div>}
       </section>
-      {randomPlaylist && <section className="px-6 py-5">
-        <h2 className="mb-4 text-xl font-bold tracking-tight text-white">Discover a Playlist (Shuffle)</h2>
-        <PlaylistStandalone playlistId={randomPlaylist.id} name={randomPlaylist.user} />
-      </section>}
+      <PlaylistSuggestions />
     </div>
   );
 };

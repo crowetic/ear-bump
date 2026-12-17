@@ -8,6 +8,19 @@ Updates, improvements and fixes for Ear-Bump.
   and protected playback before enabling subscriptions.
 - Continue reviewing legacy recordings whose identity or genre cannot be verified.
 
+## [0.4.0] - 2026-12-17
+
+- Choose a genre from a grouped list when uploading a song. Existing tags stay intact.
+- Browse playlists in Search before typing, then filter by title, description,
+  publisher, identifier or tag. Back and Next on Home cycle through shuffled suggestions.
+- Open playlist links directly by publisher and identifier, including publisher
+  names with spaces, without waiting for a matching search result.
+- Pre-download a playlist to the connected node while Ear-Bump stays open.
+  Check track readiness, stop pending requests or retry failed tracks. Node
+  storage policies still apply.
+- Preview a publisher’s current QDN footprint before following them on your
+  node. The follow applies across services and includes future publications.
+
 ## [0.3.0] - 2026-12-17
 
 - Preview embedded cover art while adding a song. Choose a different image to

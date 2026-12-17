@@ -14,12 +14,22 @@ Our first goal is an uninterrupted listening session on Qortal. Then make it eas
 
 Before releasing, test on a real node with ready, remote, stalled and unavailable audio. Compare time to first sound and silence between tracks with preparation on and off. Check that rapid skips, offline recovery, account changes and a full queue of unavailable tracks cannot leave polling loops or start unwanted playback. Record device, host version and aggregate timings locally. Never collect listening histories for benchmarking.
 
+## 0.4 · Discovery and node storage
+
+- Search indexes Ear-Bump playlist metadata independently of the song catalog.
+  Home has Back and Next controls for a shuffled set of suggestions.
+- Playlist pre-download prepares distinct audio resources on the connected node.
+  Verify readiness, cancellation, retries and retention under real node policies.
+- Publisher follows estimate all-service QDN data before confirmation. Verify
+  permissions, existing follows, very large publishers and partial size reports
+  on a test node before publication. Artist-profile subscriptions remain separate.
+
 ## Later milestones
 
 | Target | Listener or creator outcome | Release gate |
 | --- | --- | --- |
-| After 0.3.0 · Radio | Start a local mix from a song, genre, likes or recently played music. Adjust discovery and favor ready tracks on slow connections. | Test cold starts, scarce genres, repeat avoidance and history deletion. Keep recommendations on device. |
-| 0.4 · Now playing | Expand the mobile mini-player, browse with bottom navigation, view artwork and seek from a full-screen player. | Keyboard, screen reader, reduced motion, narrow screens and Q-App base paths work. |
+| Upcoming · Radio | Start a local mix from a song, genre, likes or recently played music. Adjust discovery and favor ready tracks on slow connections. | Test cold starts, scarce genres, repeat avoidance and history deletion. Keep recommendations on device. |
+| Upcoming · Now playing | Expand the mobile mini-player, browse with bottom navigation, view artwork and seek from a full-screen player. | Keyboard, screen reader, reduced motion, narrow screens and Q-App base paths work. |
 | 0.5 · Library | Find music by mood, year or tempo, save smart playlists and review missing metadata. | Preserve publisher metadata and QDN identities. Show unknown values and provenance. |
 | 0.6 · Artists | Follow creators and publish multi-track releases with drafts, artwork and credits. | Distinguish artist attribution from uploader identity. Recover interrupted uploads. |
 | 0.7 · Support | Support a verified recipient directly with QORT. | Review recipient binding, fees, explicit confirmation, cancellation and duplicate payments. |

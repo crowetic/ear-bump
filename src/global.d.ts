@@ -20,7 +20,7 @@ interface QortalRequestOptions {
   filename?: string
   list_name?: string
   item?: string
-  items?: strings[]
+  items?: string[]
   tag1?: string
   tag2?: string
   tag3?: string

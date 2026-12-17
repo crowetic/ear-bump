@@ -1,3 +1,4 @@
+import { playlistKey } from '../utils/playlistSearch';
 import { useStore } from 'react-redux';
 import { RootState } from '../state/store';
 import { Favorites, PlayList, setFavoritesFromStorage, setFavoritesFromStoragePlaylists, setFavSong, removeFavSong } from '../state/features/globalSlice';
@@ -33,8 +34,8 @@ const useFavorites = () => {
     if (!address) return;
     const playlists = await updateScopedStorage<PlayList[]>('favoritesPlaylist', address, (value) => {
       const list = value || [];
-      return list.some((item) => item.id === playlist.id)
-        ? list.filter((item) => item.id !== playlist.id) : [playlist, ...list];
+      return list.some((item) => playlistKey(item) === playlistKey(playlist))
+        ? list.filter((item) => playlistKey(item) !== playlistKey(playlist)) : [playlist, ...list];
     });
     if (store.getState().auth.user?.address === address) store.dispatch(setFavoritesFromStoragePlaylists(playlists));
   };

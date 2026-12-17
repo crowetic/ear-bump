@@ -10,7 +10,6 @@ import { useFetchSongs } from '../../hooks/fetchSongs'
 import { useSelector } from 'react-redux'
 import { RootState } from '../../state/store'
 import { PlayListsContent } from '../../components/PlaylistsContent'
-import { SearchInputPlaylist } from '../../components/SearchInputPlaylist'
 export const FavPlaylists = () => {
   const {    getMyPlaylists
   } = useFetchSongs()

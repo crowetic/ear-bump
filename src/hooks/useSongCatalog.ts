@@ -1,3 +1,4 @@
+import { playlistKey } from '../utils/playlistSearch';
 import { useMemo } from 'react';
 import useCategorySongs from './useCategorySongs';
 import { applyLegacyGenres, songWithoutLegacyMetadata } from '../utils/legacyGenres';
@@ -11,12 +12,11 @@ export const selectPlaylists = createSelector(
   [
     (state: RootState) => state.global.playlists,
     (state: RootState) => state.global.myPlaylists,
-    (state: RootState) => state.global.playlistQueried,
     (state: RootState) => state.global.favoritesPlaylist,
     (state: RootState) => state.global.playlistHash
   ],
-  (published, owned, queried, liked, hash) => {
-    const playlists = new Map([...published, ...owned, ...queried, ...(liked || []), ...Object.values(hash)].map((playlist) => [playlist.id, playlist]));
+  (published, owned, liked, hash) => {
+    const playlists = new Map([...published, ...owned, ...(liked || []), ...Object.values(hash)].map((playlist) => [playlistKey(playlist), playlist]));
     return [...playlists.values()];
   }
 );

@@ -1,8 +1,10 @@
+import usePlaylistSearch from '../hooks/usePlaylistSearch';
+import { playlistKey, publisher } from '../utils/playlistSearch';
 import { coverKey } from '../utils/coverKey';
 import { useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { RootState } from '../state/store';
-import useSongCatalog, { selectPlaylists } from '../hooks/useSongCatalog';
+import useSongCatalog from '../hooks/useSongCatalog';
 import useCatalogSearch from '../hooks/useCatalogSearch';
 import { artistName, normalizeName, songCategory, songReleaseDate } from '../utils/songMetadata';
 import SearchContent from './SearchContent';
@@ -24,9 +26,9 @@ interface UnifiedSearchContentProps {
 const UnifiedSearchContent = ({ query, categories, category, onCategoryChange }: UnifiedSearchContentProps) => {
   const [tab, setTab] = useState<Tab>('Songs');
   const [visibleCount, setVisibleCount] = useState(60);
-  useEffect(() => { setVisibleCount(60); }, [category, tab]);
+  useEffect(() => { setVisibleCount(60); }, [category, tab, query]);
   const catalog = useSongCatalog();
-  const playlists = useSelector(selectPlaylists);
+  const playlists = usePlaylistSearch(query);
   const covers = useSelector((state: RootState) => state.global.imageCoverHash);
   const queriedSongs = useSelector((state: RootState) => state.global.songListQueried);
   const { loading, error, hasMore, loadMore } = useCatalogSearch(query);
@@ -37,8 +39,8 @@ const UnifiedSearchContent = ({ query, categories, category, onCategoryChange }:
     const songs = catalog.filter((song) => matches([song.title, artistName(song), song.album || '', song.description || '', songCategory(song), song.mood || '', ...(song.tags || [])].join(' ')) || remoteIds.has(song.id)).sort((a, b) => (Date.parse(songReleaseDate(b) || '') || 0) - (Date.parse(songReleaseDate(a) || '') || 0) || (b.created || 0) - (a.created || 0));
     const artists = [...new Map(catalog.map((song) => [normalizeName(artistName(song)), artistName(song)])).values()].filter((name) => name && matches(name));
     const albums = [...new Map(catalog.filter((song) => song.album).map((song) => [normalizeName(song.album || ''), song.album || ''])).values()].filter(matches);
-    return { Songs: songs, Artists: artists, Albums: albums, Playlists: playlists.filter((playlist) => matches(`${playlist.title} ${playlist.description || ''} ${playlist.user || ''}`)) };
-  }, [query, catalog, playlists, queriedSongs]);
+    return { Songs: songs, Artists: artists, Albums: albums, Playlists: playlists.matches };
+  }, [query, catalog, playlists.matches, queriedSongs]);
   const availableCategories = useMemo(() => {
     const names = new Map<string, string>();
     for (const song of catalog) {
@@ -48,10 +50,9 @@ const UnifiedSearchContent = ({ query, categories, category, onCategoryChange }:
     return [...names].sort(([, left], [, right]) => left.localeCompare(right));
   }, [catalog]);
   const filteredSongs = useMemo(() => results.Songs.filter((song) => category === null || normalizeName(songCategory(song)) === category), [results.Songs, category]);
-  const browsing = !query.trim() && category === null && catalog.length === 0 && !categories.loading;
-  const isLoading = loading || (tab === 'Songs' && categories.loading);
+  const isLoading = tab === 'Playlists' ? playlists.loading : loading || (tab === 'Songs' && categories.loading);
   const resultCount = tab === 'Songs' ? filteredSongs.length : results[tab].length;
-  const requestMore = hasMore && (tab === 'Playlists' || categories.loading || Boolean(categories.error));
+  const requestMore = tab !== 'Playlists' && hasMore && (categories.loading || Boolean(categories.error));
 
   return (
     <div className="pb-6">
@@ -70,7 +71,6 @@ const UnifiedSearchContent = ({ query, categories, category, onCategoryChange }:
         {categories.loading && <p role="status" className="mt-2 text-sm text-neutral-400">Loading music genres…</p>}
         {categories.error && <p role="alert" className="mt-2 text-sm text-neutral-400">{categories.error}</p>}
       </div>}
-      {browsing ? <EmptyState icon={BiSearch} title="Find your next favorite" description="Choose a genre or search for songs, artists, albums and playlists on QDN." href="/newest" action="Browse the latest" /> : <>
       <div role="tablist" aria-label="Search result types" className="flex flex-wrap gap-2 px-6 mb-5">
         {tabs.map((name) => (
           <button type="button" role="tab" id={`search-tab-${name}`} aria-controls={`search-panel-${name}`}
@@ -80,7 +80,10 @@ const UnifiedSearchContent = ({ query, categories, category, onCategoryChange }:
           </button>
         ))}
       </div>
-      {error && <p role="alert" className="px-6 mb-3 text-neutral-400">{error}</p>}
+      {tab === 'Playlists' && playlists.failed && <p role="alert" className="mb-3 px-6 text-neutral-300">
+        Some playlists could not be loaded. <button type="button" className="text-emerald-300 underline" onClick={playlists.retry}>Retry</button>
+      </p>}
+      {tab !== 'Playlists' && error && <p role="alert" className="px-6 mb-3 text-neutral-400">{error}</p>}
       <div role="tabpanel" id={`search-panel-${tab}`} aria-labelledby={`search-tab-${tab}`} aria-busy={isLoading}>
         {resultCount === 0 ? (isLoading ? <div className="px-6"><MediaSkeleton layout="list" count={6} /></div> : <EmptyState icon={BiSearch} title={`No ${tab.toLowerCase()} found`} description={tab === 'Songs' && category !== null ? 'Try another genre, choose All genres, or change your search.' : 'Try a different spelling, artist or title.'} />) : (
           <>
@@ -96,20 +99,19 @@ const UnifiedSearchContent = ({ query, categories, category, onCategoryChange }:
               </div>
             )}
             {tab === 'Playlists' && <div className="grid grid-cols-2 gap-4 px-6 lg:grid-cols-3 xl:grid-cols-4">
-              {results.Playlists.map((playlist, index) => (
-                <BrowseCard key={playlist.id} title={playlist.title} subtitle={playlist.user || playlist.name || 'Playlist'} image={playlist.image} index={index}
-                  href={`/playlists/${encodeURIComponent(playlist.user || playlist.name || '')}/${encodeURIComponent(playlist.id)}`} />
+              {results.Playlists.slice(0, visibleCount).map((playlist, index) => (
+                <BrowseCard key={playlistKey(playlist)} title={playlist.title} subtitle={publisher(playlist)} image={playlist.image} index={index}
+                  href={`/playlists/${encodeURIComponent(publisher(playlist))}/${encodeURIComponent(playlist.id)}`} />
               ))}
             </div>}
           </>
         )}
       </div>
       {isLoading && resultCount > 0 && <div className="mt-4 px-6"><MediaSkeleton layout="list" count={2} /></div>}
-      {(requestMore || (tab === 'Songs' && filteredSongs.length > visibleCount)) && <button type="button" onClick={() => {
+      {(requestMore || ((tab === 'Songs' || tab === 'Playlists') && resultCount > visibleCount)) && <button type="button" onClick={() => {
         setVisibleCount((value) => value + 60);
         if (requestMore) loadMore();
-      }} disabled={loading} className="mx-6 mt-5 rounded-full bg-neutral-800 px-4 py-2 text-white disabled:opacity-50">Load more results</button>}
-      </>}
+      }} disabled={tab !== 'Playlists' && loading} className="mx-6 mt-5 rounded-full bg-neutral-800 px-4 py-2 text-white disabled:opacity-50">Load more results</button>}
     </div>
   );
 };

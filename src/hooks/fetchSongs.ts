@@ -1,10 +1,11 @@
+import { playlistKey, fetchPlaylist } from '../utils/playlistSearch';
 import { coverKey } from '../utils/coverKey';
 import React, { useCallback, useMemo, useState } from "react";
 import { useDispatch, useSelector, useStore } from "react-redux";
 
 
 import { RootState } from "../state/store";
-import { FavSong, PlayList, SongMeta, addToPlaylistHashMap, setImageCoverHash, setIsLoadingGlobal, setRandomPlaylist, upsertFavorite, upsertMyLibrary, upsertMyPlaylists, upsertPlaylists, upsertQueried, upsertQueriedPlaylist, upsertRecent } from "../state/features/globalSlice";
+import { FavSong, PlayList, SongMeta, addToPlaylistHashMap, setImageCoverHash, setIsLoadingGlobal, upsertFavorite, upsertMyLibrary, upsertMyPlaylists, upsertQueried, upsertRecent } from "../state/features/globalSlice";
 import { loadSongDescriptor, normalizeSongResource, SongResource } from '../utils/songResources';
 import { queueFetchAvatars } from "../wrappers/GlobalWrapper";
 
@@ -20,13 +21,10 @@ export const useFetchSongs = () => {
   const imageCoverHash = useSelector((state: RootState) => state.global.imageCoverHash);
   const songListRecent = useSelector((state: RootState) => state.global.songListRecent);
   const songListQueried = useSelector((state: RootState) => state.global.songListQueried);
-  const playlistQueried = useSelector((state: RootState) => state.global.playlistQueried);
-  const queriedValuePlaylist = useSelector((state: RootState) => state.global.queriedValuePlaylist);
   const queriedValue = useSelector((state: RootState) => state.global.queriedValue);
   const songsInStore = useSelector((state: RootState) => state.global?.favorites?.songs);
   const favoriteList = useSelector((state: RootState) => state.global.favoriteList);
   const playlistHash = useSelector((state: RootState) => state.global.playlistHash);
-  const playlists = useSelector((state: RootState) => state.global.playlists);
   const myPlaylists = useSelector((state: RootState) => state.global.myPlaylists);
 
   const songList = useMemo(() => {
@@ -201,63 +199,10 @@ export const useFetchSongs = () => {
   }, [songListRecent, imageCoverHash]);
 
 
-  const checkStructure = (content: any) => {
-    let isValid = true
-
-    return isValid
-  }
-
-
-
-  const fetchAndEvaluatePlaylists = async (data: any) => {
-    const getPlaylist = async () => {
-      const { user, playlistId, content } = data
-      let obj: any = {
-        ...content,
-        isValid: false
-      }
-
-      if (!user || !playlistId) return obj
-
-      try {
-
-        const responseData = await qortalRequest({
-          action: 'FETCH_QDN_RESOURCE',
-          name: user,
-          service: 'PLAYLIST',
-          identifier: playlistId
-        })
-        if (checkStructure(responseData)) {
-          obj = {
-            ...content,
-            ...responseData,
-            isValid: true
-          }
-        }
-        return obj
-      } catch (error) { }
-    }
-
-    const res = await getPlaylist()
-    return res
-  }
-
-
-  const getPlaylist = async (user: string, playlistId: string, content: any) => {
-    const res = await fetchAndEvaluatePlaylists({
-      user,
-      playlistId,
-      content
-    })
-
-    dispatch(addToPlaylistHashMap(res))
-  }
-
-
   const checkAndUpdatePlaylist = React.useCallback(
     (playlist: PlayList) => {
 
-      const existingPlaylist = playlistHash[playlist.id]
+      const existingPlaylist = playlistHash[playlistKey(playlist)]
       if (!existingPlaylist) {
         return true
       } else if (
@@ -273,98 +218,11 @@ export const useFetchSongs = () => {
     [playlistHash]
   )
 
-  const getPlaylists = useCallback(async () => {
-    try {
-      const offset = playlists.length
-      const url = `/arbitrary/resources/search?mode=ALL&service=PLAYLIST&query=earbump_playlist_&limit=20&includemetadata=false&offset=${offset}&reverse=true&excludeblocked=true&includestatus=false`
-      const response = await fetch(url, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      })
-      const responseData = await response.json()
-      const structureData = responseData.map((playlist: any): PlayList => {
-        return {
-          title: playlist?.metadata?.title,
-          category: playlist?.metadata?.category,
-          categoryName: playlist?.metadata?.categoryName,
-          tags: playlist?.metadata?.tags || [],
-          description: playlist?.metadata?.description,
-          created: playlist?.created,
-          updated: playlist?.updated,
-          user: playlist.name,
-          image: '',
-          songs: [],
-          id: playlist.identifier
-        }
-      })
-      dispatch(upsertPlaylists(structureData))
-
-      for (const content of structureData) {
-        if (content.user && content.id) {
-          const res = checkAndUpdatePlaylist(content)
-          if (res) {
-            getPlaylist(content.user, content.id, content)
-
-          }
-        }
-      }
-
-    } catch (error) {
-    } finally {
-    }
-  }, [playlists, imageCoverHash]);
-
-  const getRandomPlaylist = useCallback(async () => {
-    try {
-      const url = `/arbitrary/resources/search?mode=ALL&service=PLAYLIST&query=earbump_playlist_&limit=50&includemetadata=false&offset=${0}&reverse=true&excludeblocked=false&includestatus=false`
-
-      const response = await fetch(url, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      })
-
-      const responseData = await response.json();
-      const length = responseData.length;
-      const randomIndex = Math.floor(Math.random() * length);
-      const randomItem = responseData[randomIndex];
-
-      const structurePlaylist = {
-        title: randomItem?.metadata?.title,
-        category: randomItem?.metadata?.category,
-        categoryName: randomItem?.metadata?.categoryName,
-        tags: randomItem?.metadata?.tags || [],
-        description: randomItem?.metadata?.description,
-        created: randomItem?.created,
-        updated: randomItem?.updated,
-        user: randomItem.name,
-        image: '',
-        songs: [],
-        id: randomItem.identifier
-      }
-      dispatch(setRandomPlaylist(structurePlaylist))
-
-
-      const res = checkAndUpdatePlaylist(structurePlaylist)
-      if (res) {
-        getPlaylist(structurePlaylist.user, structurePlaylist.id, structurePlaylist)
-
-      }
-
-    } catch (error) {
-
-    }
-  }, [])
-
-
   const getMyPlaylists = useCallback(async () => {
     try {
       if (!username) return
       const offset = myPlaylists.length
-      const url = `/arbitrary/resources/search?mode=ALL&service=PLAYLIST&query=earbump_playlist_&limit=20&includemetadata=false&offset=${offset}&reverse=true&excludeblocked=true&includestatus=false&name=${username}&exactmatchnames=true`
+      const url = `/arbitrary/resources/search?mode=ALL&service=PLAYLIST&query=earbump_playlist_&limit=20&includemetadata=true&offset=${offset}&reverse=true&excludeblocked=true&includestatus=false&name=${encodeURIComponent(username)}&exactmatchnames=true`
       const response = await fetch(url, {
         method: 'GET',
         headers: {
@@ -393,7 +251,9 @@ export const useFetchSongs = () => {
         if (content.user && content.id) {
           const res = checkAndUpdatePlaylist(content)
           if (res) {
-            getPlaylist(content.user, content.id, content)
+            void fetchPlaylist(content.user, content.id, content)
+              .then(item => dispatch(addToPlaylistHashMap(item)))
+              .catch(() => undefined)
 
           }
         }
@@ -402,64 +262,13 @@ export const useFetchSongs = () => {
     } catch (error) {
     } finally {
     }
-  }, [myPlaylists, imageCoverHash, username]);
-
-  const getPlaylistsQueried = useCallback(async () => {
-    try {
-      if (!queriedValuePlaylist) return
-      const offset = playlistQueried.length
-      const identifier = `earbump_playlist_`
-      const replaceSpacesWithUnderscore = queriedValuePlaylist.toLowerCase().replace(/ /g, '_');
-      const query = replaceSpacesWithUnderscore
-      const url = `/arbitrary/resources/search?mode=ALL&service=PLAYLIST&query=${query}&identifier=${identifier}&limit=20&includemetadata=false&offset=${offset}&reverse=true&excludeblocked=true&includestatus=false`
-      const response = await fetch(url, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      })
-      const responseData = await response.json()
-      const structureData = responseData.map((playlist: any): PlayList => {
-        return {
-          title: playlist?.metadata?.title,
-          category: playlist?.metadata?.category,
-          categoryName: playlist?.metadata?.categoryName,
-          tags: playlist?.metadata?.tags || [],
-          description: playlist?.metadata?.description,
-          created: playlist?.created,
-          updated: playlist?.updated,
-          user: playlist.name,
-          image: '',
-          songs: [],
-          id: playlist.identifier
-        }
-      })
-      dispatch(upsertQueriedPlaylist(structureData))
-
-      for (const content of structureData) {
-        if (content.user && content.id) {
-          const res = checkAndUpdatePlaylist(content)
-          if (res) {
-            getPlaylist(content.user, content.id, content)
-
-          }
-        }
-      }
-
-    } catch (error) {
-    } finally {
-    }
-  }, [playlistQueried, imageCoverHash, queriedValuePlaylist]);
-
+  }, [myPlaylists, checkAndUpdatePlaylist, dispatch, username]);
 
   return {
     getRecentSongs,
     getYourLibrary,
     getQueriedSongs,
     getLikedSongs,
-    getPlaylists,
-    getPlaylistsQueried,
     getMyPlaylists,
-    getRandomPlaylist
   }
 }

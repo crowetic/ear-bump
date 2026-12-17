@@ -18,7 +18,7 @@ export const Search = () => {
           <SearchInput />
         </div>
       </Header>
-      <UnifiedSearchContent key={query} query={query} categories={categories} category={category} onCategoryChange={setCategory} />
+      <UnifiedSearchContent query={query} categories={categories} category={category} onCategoryChange={setCategory} />
     </div>
   );
 };

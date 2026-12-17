@@ -1,3 +1,4 @@
+import FollowPublisher from './FollowPublisher';
 import { MdPlaylistAdd, MdPlaylistPlay } from 'react-icons/md';
 import { toast } from 'react-hot-toast';
 import usePlayer from '../hooks/usePlayer';
@@ -33,6 +34,7 @@ const SearchContent = ({ songs, animate = false }: SearchContentProps) => {
             <button type="button" title="Add to queue" aria-label={`Add ${song.title} to queue`} className="p-1 hover:text-emerald-400"
               onClick={() => { changeQueue({ kind: 'append', song }); toast.success('Added to end of queue'); }}><MdPlaylistAdd size={22} /></button>
           </>}
+          <FollowPublisher key={song.name} name={song.name} compact />
           <AddToPlaylistButton song={song} />
           <LikeButton songId={song.id} name={song.name} service={song.service} songData={song} />
         </div>
