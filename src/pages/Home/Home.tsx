@@ -1,3 +1,4 @@
+import { coverKey } from '../../utils/coverKey';
 import { ResumePlayback } from '../../components/PlaybackSession';
 import PrivateCollectionsComingSoon from '../../components/PrivateCollectionsComingSoon';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -27,6 +28,8 @@ export const Home = () => {
       imageCoverHash: state.global.imageCoverHash, accountStorageReady: state.global.accountStorageReady
     }), shallowEqual);
   const user = useSelector((state: RootState) => state.auth.user);
+  const currentTrack = useSelector((state: RootState) => state.global.nowPlayingPlaylist.find(song => song.id === currentSong));
+  const currentCover = currentTrack && imageCoverHash[coverKey(currentTrack.name, currentTrack.id)];
   const catalog = useSongCatalog();
   const { getRecentSongs, getRandomPlaylist, getMyPlaylists } = useFetchSongs();
   const requested = useRef(false);
@@ -59,7 +62,7 @@ export const Home = () => {
   return (
     <div className="h-full w-full overflow-y-auto rounded-xl bg-neutral-900 pb-6">
       <Header className="relative isolate overflow-hidden from-emerald-900/70 to-neutral-900">
-        {currentSong && imageCoverHash[currentSong] && <img src={imageCoverHash[currentSong]} alt="" aria-hidden="true"
+        {currentCover && <img src={currentCover} alt="" aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 h-full w-full scale-110 object-cover opacity-20 blur-2xl" />}
         <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{greeting}{user?.name ? `, ${user.name}` : ''}</h1>
         <p className="mt-2 text-sm leading-relaxed text-neutral-300">What are you listening to today?</p>

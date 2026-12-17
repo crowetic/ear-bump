@@ -18,7 +18,7 @@ Before releasing, test on a real node with ready, remote, stalled and unavailabl
 
 | Target | Listener or creator outcome | Release gate |
 | --- | --- | --- |
-| 0.3 · Radio | Start a local mix from a song, genre, likes or recently played music. Adjust discovery and favor ready tracks on slow connections. | Test cold starts, scarce genres, repeat avoidance and history deletion. Keep recommendations on device. |
+| After 0.3.0 · Radio | Start a local mix from a song, genre, likes or recently played music. Adjust discovery and favor ready tracks on slow connections. | Test cold starts, scarce genres, repeat avoidance and history deletion. Keep recommendations on device. |
 | 0.4 · Now playing | Expand the mobile mini-player, browse with bottom navigation, view artwork and seek from a full-screen player. | Keyboard, screen reader, reduced motion, narrow screens and Q-App base paths work. |
 | 0.5 · Library | Find music by mood, year or tempo, save smart playlists and review missing metadata. | Preserve publisher metadata and QDN identities. Show unknown values and provenance. |
 | 0.6 · Artists | Follow creators and publish multi-track releases with drafts, artwork and credits. | Distinguish artist attribution from uploader identity. Recover interrupted uploads. |

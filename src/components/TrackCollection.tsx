@@ -1,3 +1,4 @@
+import { coverKey } from '../utils/coverKey';
 import { ReactNode } from 'react';
 import { useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -31,7 +32,7 @@ const TrackCollection = ({ title, kind, songs, subtitle }: TrackCollectionProps)
           <RxCaretLeft size={24} /> Back
         </button>
         <div className="flex flex-col md:flex-row items-start md:items-center gap-5">
-          <img src={covers[songs[0]?.id] || radioImg} alt={kind}
+          <img src={(songs[0] && covers[coverKey(songs[0].name, songs[0].id)]) || radioImg} alt={kind}
             className="h-44 w-44 shrink-0 rounded-xl object-cover shadow-lg" />
           <div className="min-w-0 flex flex-col gap-y-3">
             <p className="text-xs font-semibold uppercase tracking-wider text-teal-400">{kind}</p>

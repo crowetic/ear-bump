@@ -124,6 +124,18 @@ The upload publishes a resource group under one publisher and identifier:
    explicit, tags, description), `audio` and `coverArt` QDN references.
 3. THUMBNAIL: compressed WebP cover.
 
+A selected image overrides the audio file's embedded picture. Ear-Bump reads
+tags locally with music-metadata and prefers front covers. It accepts embedded
+JPEG, PNG, GIF and WebP up to 8 MiB and 25 megapixels, resizing them to fit
+300 × 300. If the preferred picture fails to decode, select an image manually. The original AUDIO file is unchanged.
+
+For existing songs, the published thumbnail takes priority. If it fails in
+the player, Ear-Bump probes the playing AUDIO with up to 12 range requests,
+4 MiB total and a 15-second timeout. Without range support it reads only the
+first 4 MiB. A session cache holds up to 64 recovered covers by publisher and
+identifier. Browsing alone never fetches audio for artwork. No FFmpeg bridge
+or republishing is required.
+
 Genre lives on this per-song structured resource group and needs no legacy list
 entry. A full JSON DOCUMENT avoids the Core description's 240-byte truncation.
 Compact values are encoded without splitting escape sequences; oversize genres

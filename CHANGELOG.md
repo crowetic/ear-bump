@@ -8,6 +8,14 @@ Updates, improvements and fixes for Ear-Bump.
   and protected playback before enabling subscriptions.
 - Continue reviewing legacy recordings whose identity or genre cannot be verified.
 
+## [0.3.0] - 2026-12-17
+
+- Preview embedded cover art while adding a song. Choose a different image to
+  override it, or supply one if the file has no usable artwork.
+- When a published thumbnail fails, look for artwork in the playing audio and
+  reuse it across the app for this session. Large or inaccessible tags may
+  still show the default cover.
+
 ## [0.2.1] - 2026-12-17
 
 - Edit the playback queue without changing saved playlists. Shuffle follows a stable order.

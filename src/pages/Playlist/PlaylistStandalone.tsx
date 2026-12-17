@@ -1,3 +1,4 @@
+import { coverKey } from '../../utils/coverKey';
 import React, { useMemo, useRef, useState } from 'react'
 import PlaylistHeader from '../../components/PlaylistHeader'
 import MediaSkeleton from '../../components/MediaSkeleton'
@@ -130,7 +131,7 @@ export const PlaylistStandalone = ({
 
       if (url === "Resource does not exist") return;
 
-      dispatch(setImageCoverHash({ url, id }));
+      dispatch(setImageCoverHash({ url, id, name }));
     } catch (error) {
 
 
@@ -157,7 +158,7 @@ export const PlaylistStandalone = ({
   const songs = useMemo(()=> {
    
     const transformSongs = (playListData?.songs || []).map((song: any)=> {
-      if (!imageCoverHash[song?.identifier]) {
+      if (!imageCoverHash[coverKey(song?.name, song?.identifier)]) {
         queueFetchAvatars.push(() => getImgCover(song?.identifier, song?.name))
       }
       return {

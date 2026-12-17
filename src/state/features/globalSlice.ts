@@ -1,3 +1,4 @@
+import { coverKey } from '../../utils/coverKey';
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 import { Song } from '../../types'
 import { mergePlaybackHistory, PlaybackHistoryEntry } from '../../utils/playbackHistory'
@@ -21,6 +22,7 @@ interface GlobalState {
   isLoadingGlobal: boolean
   userAvatarHash: Record<string, string>
   songHash: Record<string, string>
+  embeddedKeys: string[]
   imageCoverHash: Record<string, string>
   songListLibrary: Song[]
   songListRecent: Song[]
@@ -103,6 +105,7 @@ const initialState: GlobalState = {
   accountStorageReady: false,
   isLoadingGlobal: false,
   userAvatarHash: {},
+  embeddedKeys: [],
   imageCoverHash: {},
   songHash: {},
   songListLibrary: [],
@@ -163,11 +166,21 @@ export const globalSlice = createSlice({
         state.userAvatarHash[avatar?.name] = avatar?.url
       }
     },
-    setImageCoverHash: (state, action) => {
-      const imageCover = action.payload
-      if (imageCover?.id && imageCover?.url) {
-        state.imageCoverHash[imageCover.id] = imageCover?.url
+    setImageCoverHash: (state, action: PayloadAction<{ name: string; id: string; url: string; embedded?: boolean; verified?: boolean }>) => {
+      const { name, id, url, embedded } = action.payload
+      if (!name || !id || typeof url !== 'string' || !url) return
+      const key = coverKey(name, id)
+      if (embedded) {
+        state.embeddedKeys = [key, ...state.embeddedKeys.filter(item => item !== key)]
+        if (state.embeddedKeys.length > 64) {
+          const oldest = state.embeddedKeys.pop()
+          if (oldest) delete state.imageCoverHash[oldest]
+        }
+      } else if (state.embeddedKeys.includes(key)) {
+        if (!action.payload.verified) return
+        state.embeddedKeys = state.embeddedKeys.filter(item => item !== key)
       }
+      state.imageCoverHash[key] = url
     },
     upsertMyLibrary: (state, action) => {
       action.payload.forEach((song: Song) => {

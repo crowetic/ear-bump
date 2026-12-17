@@ -1,3 +1,4 @@
+import { coverKey } from '../utils/coverKey';
 import { useCallback } from 'react';
 import { useDispatch, useSelector, useStore } from 'react-redux';
 import {
@@ -71,7 +72,7 @@ const usePlayer = () => {
         explicit: song.explicit, tags: song.tags, description: song.description, metadataDescription: song.metadataDescription, language: song.language,
         notes: song.notes, source: song.source, audio: song.audio, coverArt: song.coverArt,
         duration: song.duration, trackNumber: song.trackNumber, discNumber: song.discNumber,
-        playedAt: Date.now(), thumbnail: global.imageCoverHash[song.id] }
+        playedAt: Date.now(), thumbnail: global.embeddedKeys.includes(coverKey(song.name, song.id)) ? undefined : global.imageCoverHash[coverKey(song.name, song.id)] }
     }));
   }, [dispatch, store]);
 

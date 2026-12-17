@@ -7,7 +7,7 @@ import { RootState } from '../state/store';
 import { setNewPlayList } from '../state/features/globalSlice';
 import { songWithoutLegacyMetadata } from '../utils/legacyGenres';
 import { artistName } from '../utils/songMetadata';
-import radioImg from '../assets/img/radio-cassette.webp';
+import { SongCover } from './SongCover';
 
 interface SongItemProps {
   data: Song;
@@ -16,7 +16,6 @@ interface SongItemProps {
 }
 
 const SongItem = ({ data, onClick, thumbnail }: SongItemProps) => {
-  const covers = useSelector((state: RootState) => state.global.imageCoverHash);
   const newPlaylist = useSelector((state: RootState) => state.global.newPlayList);
   const dispatch = useDispatch();
   const addSongToPlaylist = () => {
@@ -35,7 +34,7 @@ const SongItem = ({ data, onClick, thumbnail }: SongItemProps) => {
       <button type="button" onClick={() => onClick(data.id)} aria-label={`Play ${data.title}`}
         className="block w-full text-left active:scale-[0.97]">
         <div className="relative aspect-square overflow-hidden rounded-lg">
-          <img src={covers[data.id] || thumbnail || radioImg} alt="" loading="lazy" className="h-full w-full object-cover" />
+          <SongCover song={data} thumbnail={thumbnail} />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
           <div className="absolute bottom-3 right-3"><PlayButton /></div>
         </div>

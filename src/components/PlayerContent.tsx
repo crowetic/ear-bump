@@ -1,3 +1,4 @@
+import { coverKey } from '../utils/coverKey';
 import { toast } from 'react-hot-toast';
 import { useEffect, useRef, useState } from "react";
 import { useSelector, useStore } from "react-redux";
@@ -24,6 +25,7 @@ const PlayerContent: React.FC<PlayerContentProps> = ({ song, songUrl, onFailure 
     isPlaying, volume, playNext, playPrevious,
     setIsPlaying, setPosition, setVolume, playbackRequest, recordPlayback
   } = usePlayer();
+  const artwork = useSelector((state: RootState) => state.global.imageCoverHash[coverKey(song.name, song.id)]);
   const position = useSelector((state: RootState) => state.global.position);
   const store = useStore<RootState>();
   const audio = useRef<HTMLAudioElement>(null);
@@ -75,7 +77,8 @@ const PlayerContent: React.FC<PlayerContentProps> = ({ song, songUrl, onFailure 
     const session = navigator.mediaSession;
     if (!session) return;
     if (typeof MediaMetadata !== 'undefined') {
-      session.metadata = new MediaMetadata({ title: song.title, artist: song.artist || song.author, album: song.album });
+      session.metadata = new MediaMetadata({ title: song.title, artist: song.artist || song.author, album: song.album,
+        artwork: artwork?.startsWith('data:image/') ? [{ src: artwork }] : [] });
     }
     const actions: [MediaSessionAction, () => void][] = [
       ['play', () => { void audio.current?.play().catch(() => undefined); }],
@@ -94,7 +97,7 @@ const PlayerContent: React.FC<PlayerContentProps> = ({ song, songUrl, onFailure 
       for (const name of supported) session.setActionHandler(name, null);
       session.metadata = null;
     };
-  }, [song, playNext, playPrevious]);
+  }, [song, playNext, playPrevious, artwork]);
 
   const handlePlay = () => {
     if (isPlaying) audio.current?.pause();
@@ -161,7 +164,7 @@ const PlayerContent: React.FC<PlayerContentProps> = ({ song, songUrl, onFailure 
           onFailure();
         }} />
       <div className="flex min-w-0 items-center gap-1 lg:gap-3">
-        <div className="min-w-0 flex-1"><MediaItem showMetadata={false} data={song} /></div>
+        <div className="min-w-0 flex-1"><MediaItem playerCover showMetadata={false} data={song} /></div>
         <div className="shrink-0"><AddToPlaylistButton song={song} /></div>
         <LikeButton songId={song.id} name={song.name} service={song.service} songData={song} />
       </div>

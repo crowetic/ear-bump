@@ -1,3 +1,4 @@
+import { useEmbeddedCover, usePreview } from '../hooks/useEmbeddedCover';
 import ShortUniqueId from 'short-unique-id';
 import { useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
@@ -41,16 +42,21 @@ const UploadModal = () => {
   const dispatch = useDispatch();
   const [isLoading, setIsLoading] = useState(false);
   const uploadModal = useUploadModal();
-  const { register, handleSubmit, reset } = useForm<UploadFields>({
+  const { register, handleSubmit, reset, watch, resetField } = useForm<UploadFields>({
     defaultValues: { title: '', author: '', genre: '', album: '', description: '', mood: '', bpm: '',
       duration: '', releaseDate: '', explicit: false, tags: '' }
   });
+
+  const audio = watch('song')?.[0];
+  const custom = watch('image')?.[0];
+  const { cover, checking } = useEmbeddedCover(uploadModal.isOpen ? audio : undefined);
+  const preview = usePreview(custom || cover);
 
   const onChange = (open: boolean) => { if (!open) { reset(); uploadModal.onClose(); } };
   const onSubmit: SubmitHandler<UploadFields> = async (values) => {
     if (!username) { toast.error('Please authenticate'); return; }
     const songFile = values.song?.[0];
-    const imageFile = values.image?.[0];
+    const imageFile = values.image?.[0] || (songFile === audio ? cover : undefined);
     if (!songFile || !imageFile || !values.title.trim() || !values.author.trim() || !values.genre.trim()) {
       toast.error('Please add a title, artist, genre, audio file and cover.'); return;
     }
@@ -94,7 +100,7 @@ const UploadModal = () => {
       ] });
       if (result?.error || result === false) throw new Error(typeof result?.message === 'string' ? result.message : 'Song publication failed.');
       dispatch(addNewSong({ ...song, metadataDescription: description }));
-      dispatch(setImageCoverHash({ url: `data:image/webp;base64,${compressedImg}`, id: identifier }));
+      dispatch(setImageCoverHash({ url: `data:image/webp;base64,${compressedImg}`, id: identifier, name: username }));
       toast.success('Song created!');
       reset();
       uploadModal.onClose();
@@ -103,7 +109,7 @@ const UploadModal = () => {
     } finally { setIsLoading(false); }
   };
 
-  return <Modal title="Add a song" description="Add a title, artist, genre, audio file and cover. Other details are optional."
+  return <Modal title="Add a song" description="Choose an audio file to use its embedded cover, or select your own image."
     isOpen={uploadModal.isOpen} onChange={onChange}>
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-y-4">
       {(['title', 'author', 'genre'] as const).map((field) => <label key={field} className="text-sm text-neutral-300">
@@ -123,8 +129,19 @@ const UploadModal = () => {
         </div>
       </details>
       <label className="text-sm text-neutral-300">Audio file *<Input disabled={isLoading} type="file" accept="audio/*" {...register('song', { required: true })} required /></label>
-      <label className="text-sm text-neutral-300">Cover image *<Input disabled={isLoading} type="file" accept="image/*" {...register('image', { required: true })} required /></label>
-      <Button disabled={isLoading} type="submit">{isLoading ? 'Publishing…' : 'Create'}</Button>
+      <label className="text-sm text-neutral-300">Cover image{cover ? ' (optional override)' : ' *'}
+        <Input disabled={isLoading} type="file" accept="image/*" {...register('image')} required={!cover && !checking} />
+      </label>
+      <div className="flex items-center gap-3 text-sm text-neutral-300" role="status">
+        {preview && <img src={preview} className="h-16 w-16 rounded-lg object-cover" alt="Cover preview" />}
+        <div>
+          {custom ? 'Using selected cover' : checking ? 'Checking for embedded artwork…' : cover ? 'Using embedded cover' :
+            audio ? 'No usable embedded cover found. Choose an image above.' : 'Select an audio file to check its artwork.'}
+          {custom && <button type="button" disabled={isLoading} onClick={() => resetField('image')}
+            className="block text-emerald-300 hover:underline">Remove selected image</button>}
+        </div>
+      </div>
+      <Button disabled={isLoading || (checking && !custom)} type="submit">{isLoading ? 'Publishing…' : 'Create'}</Button>
     </form>
   </Modal>;
 };

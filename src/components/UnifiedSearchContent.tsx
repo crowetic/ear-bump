@@ -1,3 +1,4 @@
+import { coverKey } from '../utils/coverKey';
 import { useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { RootState } from '../state/store';
@@ -90,7 +91,7 @@ const UnifiedSearchContent = ({ query, categories, category, onCategoryChange }:
                   const song = catalog.find((item) => normalizeName(tab === 'Artists' ? artistName(item) : item.album || '') === normalizeName(name));
                   return <BrowseCard key={name} title={name} subtitle={tab === 'Artists' ? 'Artist' : 'Album'}
                     href={`/${tab === 'Artists' ? 'artist' : 'album'}/${encodeURIComponent(name)}`}
-                    image={song && covers[song.id]} index={index} />;
+                    image={song && covers[coverKey(song.name, song.id)]} index={index} />;
                 })}
               </div>
             )}

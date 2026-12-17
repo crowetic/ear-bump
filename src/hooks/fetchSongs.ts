@@ -1,3 +1,4 @@
+import { coverKey } from '../utils/coverKey';
 import React, { useCallback, useMemo, useState } from "react";
 import { useDispatch, useSelector, useStore } from "react-redux";
 
@@ -45,7 +46,7 @@ export const useFetchSongs = () => {
 
       if (url === "Resource does not exist") return;
 
-      dispatch(setImageCoverHash({ url, id }));
+      dispatch(setImageCoverHash({ url, id, name }));
     } catch (error) {
 
 
@@ -75,7 +76,7 @@ export const useFetchSongs = () => {
       for (const content of structureData) {
         if (content.name && content.id) {
 
-          if (!imageCoverHash[content.id]) {
+          if (!imageCoverHash[coverKey(content.name, content.id)]) {
             queueFetchAvatars.push(() => getImgCover(content.id, content.name))
             // getImgCover(content.id, content.name)
           }
@@ -115,7 +116,7 @@ export const useFetchSongs = () => {
       for (const content of structureData) {
         if (content.name && content.id) {
 
-          if (!imageCoverHash[content.id]) {
+          if (!imageCoverHash[coverKey(content.name, content.id)]) {
             queueFetchAvatars.push(() => getImgCover(content.id, content.name))
             // getImgCover(content.id, content.name)
           }
@@ -150,7 +151,7 @@ export const useFetchSongs = () => {
 
 
 
-        if (!imageCoverHash[object.id]) {
+        if (!imageCoverHash[coverKey(object.name, object.id)]) {
           queueFetchAvatars.push(() => getImgCover(object.id, object.name))
           // getImgCover(object.id, object.name)
         }
@@ -188,7 +189,7 @@ export const useFetchSongs = () => {
       for (const content of structureData) {
         if (content.name && content.id) {
 
-          if (!imageCoverHash[content.id]) {
+          if (!imageCoverHash[coverKey(content.name, content.id)]) {
             queueFetchAvatars.push(() => getImgCover(content.id, content.name))
             // getImgCover(content.id, content.name)
           }
