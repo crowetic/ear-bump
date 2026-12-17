@@ -4,14 +4,16 @@ Updates, improvements and fixes for Ear-Bump.
 
 ## [Unreleased]
 
+- Finish encrypted private-collection publishing, verified subscriber entitlements
+  and protected playback before enabling subscriptions.
+- Continue reviewing legacy recordings whose identity or genre cannot be verified.
+
+## [0.2.1] - 2026-12-17
+
 - Edit the playback queue without changing saved playlists. Shuffle follows a stable order.
 - Use play, pause, next and previous through Media Session on supported hosts.
 - Prepare up to two upcoming songs on QDN during playback. Turn preparation off in the queue. Retry or skip unavailable tracks.
 - Resume a saved queue from Home on the same device when signed in. Recovery depends on browser storage and audio seeking support.
-
-- Finish encrypted private-collection publishing, verified subscriber entitlements
-  and protected playback before enabling subscriptions.
-- Continue reviewing legacy recordings whose identity or genre cannot be verified.
 
 ## [0.1.0] - 2026-11-21
 

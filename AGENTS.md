@@ -21,10 +21,14 @@
 - The canonical changelog is **`CHANGELOG.md` at the repository root**. The
   `/changelog` view (`src/pages/Changelog/Changelog.tsx`) imports it as text; do not
   create a second hand-maintained copy or inject its contents as raw HTML.
-- **Update CHANGELOG.md with every release.** Add a dated entry matching the app
-  version, keep newest releases first and retain an Unreleased section for future
-  work. Describe user-visible behavior and any remaining limitations honestly.
-- Bump the version for releases, not for every implementation checkpoint.
+- **Increment the app version once per completed batch of app changes before
+  committing and pushing**, even when QDN publication comes later. Use a patch
+  increment for fixes and refinements, a minor increment for new features and a
+  major increment for breaking changes. If the owner already bumped the version
+  for this batch, use that version. Documentation-only changes need no app bump.
+- Add a dated entry to CHANGELOG.md for each version. Put the newest version
+  directly below Unreleased, keep future work there and describe user-visible
+  changes and remaining limitations. Verify version alignment with `npm test`.
 
 ## Music data
 
