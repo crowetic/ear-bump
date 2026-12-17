@@ -24,11 +24,20 @@ Before releasing, test on a real node with ready, remote, stalled and unavailabl
   permissions, existing follows, very large publishers and partial size reports
   on a test node before publication. Artist-profile subscriptions remain separate.
 
+## 0.4.1 · Radio
+
+- Home builds a local queue of up to 25 catalog tracks. Choose a song, genre,
+  likes, recent plays or the full catalog. Preview and remix before playing.
+- Close matches keep sparse genres small. Increase discovery to widen the pool.
+  Recent plays receive lower priority and a selected starting song plays first.
+  The optional readiness preference uses catalog status, which can change.
+- Clear listening history per account from Recently Played. No separate Radio
+  history is stored. Verify recommendations and readiness on a live node.
+
 ## Later milestones
 
 | Target | Listener or creator outcome | Release gate |
 | --- | --- | --- |
-| Upcoming · Radio | Start a local mix from a song, genre, likes or recently played music. Adjust discovery and favor ready tracks on slow connections. | Test cold starts, scarce genres, repeat avoidance and history deletion. Keep recommendations on device. |
 | Upcoming · Now playing | Expand the mobile mini-player, browse with bottom navigation, view artwork and seek from a full-screen player. | Keyboard, screen reader, reduced motion, narrow screens and Q-App base paths work. |
 | 0.5 · Library | Find music by mood, year or tempo, save smart playlists and review missing metadata. | Preserve publisher metadata and QDN identities. Show unknown values and provenance. |
 | 0.6 · Artists | Follow creators and publish multi-track releases with drafts, artwork and credits. | Distinguish artist attribution from uploader identity. Recover interrupted uploads. |

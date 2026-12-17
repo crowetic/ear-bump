@@ -8,6 +8,14 @@ Updates, improvements and fixes for Ear-Bump.
   and protected playback before enabling subscriptions.
 - Continue reviewing legacy recordings whose identity or genre cannot be verified.
 
+## [0.4.1] - 2026-12-17
+
+- Open Radio on Home to preview and remix up to 25 songs from the catalog,
+  a song, a genre, likes or recent plays. Adjust discovery and prefer audio
+  reported ready on the connected node. Recommendations stay on the device.
+- Clear the current account’s local listening history from Recently Played.
+  Likes and the playback queue stay intact.
+
 ## [0.4.0] - 2026-12-17
 
 - Choose a genre from a grouped list when uploading a song. Existing tags stay intact.

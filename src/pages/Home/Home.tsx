@@ -1,3 +1,4 @@
+import Radio from '../../components/Radio';
 import { coverKey } from '../../utils/coverKey';
 import { ResumePlayback } from '../../components/PlaybackSession';
 import PrivateCollectionsComingSoon from '../../components/PrivateCollectionsComingSoon';
@@ -64,13 +65,14 @@ export const Home = () => {
           className="pointer-events-none absolute inset-0 -z-10 h-full w-full scale-110 object-cover opacity-20 blur-2xl" />}
         <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{greeting}{user?.name ? `, ${user.name}` : ''}</h1>
         <p className="mt-2 text-sm leading-relaxed text-neutral-300">What are you listening to today?</p>
-        <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
           <Link to="/liked" className={tile}><AiFillHeart size={24} className="shrink-0 text-emerald-400" />Liked Songs</Link>
           <Link to="/playlists" className={tile}><TbPlaylist size={24} className="shrink-0 text-cyan-400" />Your Playlists</Link>
           <button type="button" disabled={catalog.length === 0} onClick={() => {
             const song = catalog[Math.floor(Math.random() * catalog.length)];
             if (song) playRandom(song.id);
           }} className={`${tile} disabled:opacity-50 disabled:hover:translate-y-0`}><BsShuffle size={24} className="shrink-0 text-teal-400" />Surprise Me</button>
+          <Radio key={user?.address} className={tile} />
         </div>
       </Header>
       {!currentSong && accountStorageReady && <ResumePlayback />}

@@ -140,6 +140,14 @@ export const globalSlice = createSlice({
       state.recentlyPlayed = mergePlaybackHistory(state.recentlyPlayed, action.payload.history)
       state.accountStorageReady = true
     },
+    clearPlaybackHistory: (state, action: PayloadAction<string>) => {
+      if (state.accountStorageReady && state.storageAddress === action.payload) state.recentlyPlayed = []
+    },
+    restorePlaybackHistory: (state, action: PayloadAction<{ address: string; history: PlaybackHistoryEntry[] }>) => {
+      if (state.accountStorageReady && state.storageAddress === action.payload.address) {
+        state.recentlyPlayed = mergePlaybackHistory(state.recentlyPlayed, action.payload.history)
+      }
+    },
     recordPlaybackHistory: (state, action: PayloadAction<{ address: string; request: number; entry: PlaybackHistoryEntry }>) => {
       if (state.storageAddress !== action.payload.address || state.lastHistoryRequest === action.payload.request) return
       state.lastHistoryRequest = action.payload.request
@@ -355,6 +363,8 @@ export const globalSlice = createSlice({
 
 export const {
   hydrateAccountStorage,
+  clearPlaybackHistory,
+  restorePlaybackHistory,
   recordPlaybackHistory,
   restartPlayback,
   setIsLoadingGlobal,

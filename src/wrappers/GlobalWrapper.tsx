@@ -1,8 +1,7 @@
-import React, {  useCallback, useEffect,  useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import { addUser } from "../state/features/authSlice";
-import NavBar from "../components/layout/Navbar/Navbar";
 import PageLoader from "../components/common/PageLoader";
 import { RootState } from "../state/store";
 import { Favorites, PlayList, hydrateAccountStorage } from "../state/features/globalSlice";
@@ -19,7 +18,7 @@ interface Props {
 
 export const queueFetchAvatars = new RequestQueue();
 
-const GlobalWrapper: React.FC<Props> = ({ children, setTheme }) => {
+const GlobalWrapper: React.FC<Props> = ({ children }) => {
 
   const dispatch = useDispatch();
 
@@ -27,10 +26,6 @@ const GlobalWrapper: React.FC<Props> = ({ children, setTheme }) => {
   const { user } = useSelector((state: RootState) => state.auth);
   const recentlyPlayed = useSelector((state: RootState) => state.global.recentlyPlayed);
   const accountStorageReady = useSelector((state: RootState) => state.global.accountStorageReady);
-  const songListLibrary = useSelector((state: RootState) => state.global.songListLibrary);  
-  const songHash = useSelector((state: RootState) => state.global.songHash);
-  const imageCoverHash = useSelector((state: RootState) => state.global.imageCoverHash);
-  const songListRecent = useSelector((state: RootState) => state.global.imageCoverHash);
   useEffect(() => {
     if (!user?.name) return;
 
@@ -43,7 +38,7 @@ const GlobalWrapper: React.FC<Props> = ({ children, setTheme }) => {
 
   const getAvatar = async () => {
     try {
-      let url = await qortalRequest({
+      const url = await qortalRequest({
         action: "GET_QDN_RESOURCE_URL",
         name: user?.name,
         service: "THUMBNAIL",
@@ -78,7 +73,7 @@ const GlobalWrapper: React.FC<Props> = ({ children, setTheme }) => {
 
   const askForAccountInformation = React.useCallback(async () => {
     try {
-      let account = await qortalRequest({
+      const account = await qortalRequest({
         action: "GET_USER_ACCOUNT"
       });
 
@@ -87,7 +82,7 @@ const GlobalWrapper: React.FC<Props> = ({ children, setTheme }) => {
     } catch (error) {
       console.error(error);
     }
-  }, []);
+  }, [dispatch]);
 
 
   useEffect(() => {
@@ -118,7 +113,8 @@ const GlobalWrapper: React.FC<Props> = ({ children, setTheme }) => {
   }, [user?.address, dispatch]);
 
   useEffect(() => {
-    if (!user?.address || !accountStorageReady) return;
+    // Explicit clears enqueue their own write before any subsequent playback.
+    if (!user?.address || !accountStorageReady || !recentlyPlayed.length) return;
     void updateScopedStorage<PlaybackHistoryEntry[]>('recentlyPlayed', user.address, () => recentlyPlayed)
       .catch((error) => console.error('Could not save playback history', error));
   }, [user?.address, accountStorageReady, recentlyPlayed]);
