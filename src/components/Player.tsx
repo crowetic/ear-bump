@@ -94,38 +94,15 @@ const Player = () => {
     }
   }, [status, songItem])
 
-  if (!song) return null
-  if (!songUrl) {
-    return <div
-      className="
-      fixed 
-      bottom-0 
-      bg-black 
-      w-full 
-      py-2 
-      h-[80px] 
-      px-4
-    "
-    >
-      <PlayerContentShow song={song} percentLoaded={`${(song?.status?.percentLoaded || 0)}%`} />
-    </div>
-  }
+  if (!song) return null;
 
   return (
-    <div
-      className="
-        fixed 
-        bottom-0 
-        bg-black 
-        w-full 
-        py-2 
-        h-[80px] 
-        px-4
-      "
-    >
-      <PlayerContent key={song.id} song={song} songUrl={songUrl} />
+    <div className="fixed inset-x-0 bottom-0 z-40 h-[80px] w-full border-t border-neutral-700/50 bg-neutral-900/80 px-2 py-2 backdrop-blur-md motion-safe:animate-slide-up sm:px-4">
+      {songUrl ? <PlayerContent key={song.id} song={song} songUrl={songUrl} /> : (
+        <PlayerContentShow song={song} percentLoaded={`${song?.status?.percentLoaded || 0}%`} />
+      )}
     </div>
   );
-}
+};
 
 export default Player;

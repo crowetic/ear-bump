@@ -23,7 +23,7 @@ const navigate = useNavigate()
         group 
         flex 
         items-center 
-        rounded-md 
+        rounded-xl
         overflow-hidden 
         gap-x-4 
         bg-neutral-100/10 
@@ -46,7 +46,7 @@ const navigate = useNavigate()
           flex 
           items-center 
           justify-center 
-          bg-green-500 
+          bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600
           p-4 
           drop-shadow-md 
           right-5

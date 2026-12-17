@@ -38,7 +38,7 @@ const LikeButton: React.FC<LikeButtonProps> = ({ songId, name, service = 'AUDIO'
       disabled={!ready} title={ready ? undefined : 'Authenticate to save likes'}
       className="cursor-pointer hover:opacity-75 transition disabled:opacity-50"
       onClick={handleLike}>
-      <Icon color={isLiked ? '#22c55e' : 'white'} size={25} />
+      <Icon color={isLiked ? '#10b981' : '#d4d4d4'} size={20} />
     </button>
   );
 };

@@ -1,7 +1,5 @@
-import { NavLink } from "react-router-dom";
-
+import { NavLink } from 'react-router-dom';
 import { IconType } from 'react-icons';
-import { twMerge } from 'tailwind-merge';
 
 interface SidebarItemProps {
   icon: IconType;
@@ -10,37 +8,12 @@ interface SidebarItemProps {
   href: string;
 }
 
-const SidebarItem: React.FC<SidebarItemProps> = ({
-  icon: Icon,
-  label,
-  active,
-  href
-}) => {
-  return ( 
-    <NavLink
-      to={href} 
-      className={twMerge(`
-        flex 
-        flex-row 
-        h-auto 
-        items-center 
-        w-full 
-        gap-x-4 
-        text-md 
-        font-medium
-        cursor-pointer
-        hover:text-white
-        transition
-        text-neutral-400
-        py-1`,
-        active && "text-white"
-        )
-      }
-    >
-      <Icon size={26} />
-      <p className="truncate w-100">{label}</p>
-    </NavLink>
-   );
-}
+const SidebarItem = ({ icon: Icon, label, active, href }: SidebarItemProps) => (
+  <NavLink to={href} className={`relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-neutral-800/50 hover:text-white active:scale-[0.97] ${active ? 'bg-neutral-800 text-white' : 'text-neutral-400'}`}>
+    {active && <span aria-hidden="true" className="absolute left-0 h-5 w-1 rounded-full bg-emerald-500" />}
+    <Icon size={20} className={active ? 'shrink-0 text-teal-400' : 'shrink-0'} />
+    <span className="truncate">{label}</span>
+  </NavLink>
+);
 
 export default SidebarItem;

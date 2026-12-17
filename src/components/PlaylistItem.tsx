@@ -1,71 +1,23 @@
-"use client";
+import { PlayList } from '../state/features/globalSlice';
+import PlayButton from './PlayButton';
+import radioImg from '../assets/img/radio-cassette.webp';
 
-import { useDispatch, useSelector } from "react-redux";
-import useLoadImage from "../hooks/useLoadImage";
-import { Song } from "../types";
-import { RootState } from "../state/store";
-import radioImg from '../assets/img/radio-cassette.webp'
-import { useContext } from "react";
-import { MyContext } from "../wrappers/DownloadWrapper";
-import { PlayList } from "../state/features/globalSlice";
-
-
-
-interface MediaItemProps {
+interface PlaylistItemProps {
   data: PlayList;
   onClick?: () => void;
 }
 
-export const PlaylistItem: React.FC<MediaItemProps> = ({
-  data,
-  onClick,
-}) => {
-  const imageCoverHash = useSelector((state: RootState) => state.global.imageCoverHash);
-  const { downloadVideo } = useContext(MyContext)
-  const downloads = useSelector(
-    (state: RootState) => state.global.downloads
-  )
-
-  const dispatch = useDispatch()
-
-
-
-  return ( 
-    <div
-      onClick={onClick}
-      className="
-        flex 
-        items-center 
-        gap-x-3 
-        cursor-pointer 
-        hover:bg-neutral-800/50 
-        w-full 
-        p-2 
-        rounded-md
-      "
-    >
-      <div 
-        className="
-          relative 
-          rounded-md 
-          min-h-[48px] 
-          min-w-[48px] 
-          overflow-hidden
-        "
-      >
-        <img
-          src={data?.image || radioImg}
-          alt="MediaItem"
-          className="object-cover absolute"
-        />
-      </div>
-      <div className="flex flex-col gap-y-1 overflow-hidden">
-        <p className="text-white truncate">{data?.title}</p>
-        <p className="text-neutral-400 text-sm truncate">
-         {data?.description}
-        </p>
-      </div>
-    </div>
-  );
-}
- 
+export const PlaylistItem = ({ data, onClick }: PlaylistItemProps) => (
+  <button type="button" onClick={onClick} aria-label={`Open playlist ${data.title}`}
+    className="group flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-xl bg-neutral-800/60 p-3 text-left transition-all duration-200 hover:scale-[1.02] hover:bg-neutral-800/80 hover:shadow-xl active:scale-[0.97]">
+    <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg">
+      <img src={data.image || radioImg} alt="" className="h-full w-full object-cover" />
+      <span className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+    </span>
+    <span className="flex min-w-0 flex-1 flex-col gap-1">
+      <span className="truncate text-sm font-medium text-white">{data.title}</span>
+      <span className="truncate text-xs text-neutral-400">{data.description || data.user}</span>
+    </span>
+    <PlayButton />
+  </button>
+);

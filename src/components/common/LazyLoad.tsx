@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useInView } from 'react-intersection-observer'
-import CircularProgress from '@mui/material/CircularProgress'
+import MediaSkeleton from '../MediaSkeleton'
 
 interface Props {
   onLoadMore: () => Promise<void>
@@ -25,24 +25,10 @@ const LazyLoad: React.FC<Props> = ({ onLoadMore }) => {
   }, [inView])
 
   return (
-    <div
-      ref={ref}
-      style={{
-        display: 'flex',
-        justifyContent: 'center',
-        minHeight: '25px',
-        overflow: 'hidden'
-      }}
-    >
-      <div
-        style={{
-          visibility: isFetching ? 'visible' : 'hidden'
-        }}
-      >
-        <CircularProgress />
-      </div>
+    <div ref={ref} className="min-h-[25px] w-full overflow-hidden px-6 py-2">
+      {isFetching && <MediaSkeleton layout="list" count={2} />}
     </div>
-  )
-}
+  );
+};
 
-export default LazyLoad
+export default LazyLoad;

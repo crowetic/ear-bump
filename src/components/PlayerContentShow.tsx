@@ -1,167 +1,50 @@
-import { useContext } from "react";
-import { BsPauseFill, BsPlayFill } from "react-icons/bs";
-import { HiSpeakerWave, HiSpeakerXMark } from "react-icons/hi2";
-import { AiFillStepBackward, AiFillStepForward } from "react-icons/ai";
-import CircularProgress from '@mui/material/CircularProgress'
-
-
-
-// import LikeButton from "./LikeButton";
-import MediaItem from "./MediaItem";
-import Slider from "./Slider";
-import { Song } from "../types";
-import usePlayer from "../hooks/usePlayer";
-import LikeButton from "./LikeButton";
-import { useSelector } from "react-redux";
-import { RootState } from "../state/store";
-import { AddToPlaylistButton } from "./AddToPlayistButton";
-import { FaUndoAlt } from "react-icons/fa";
-import { MyContext } from "../wrappers/DownloadWrapper";
-
+import { useContext } from 'react';
+import { useSelector } from 'react-redux';
+import { HiSpeakerWave } from 'react-icons/hi2';
+import { FaUndoAlt } from 'react-icons/fa';
+import MediaItem from './MediaItem';
+import Slider from './Slider';
+import { Song } from '../types';
+import usePlayer from '../hooks/usePlayer';
+import LikeButton from './LikeButton';
+import { AddToPlaylistButton } from './AddToPlayistButton';
+import { RootState } from '../state/store';
+import { MyContext } from '../wrappers/DownloadWrapper';
 
 interface PlayerContentProps {
   song: Song;
-  percentLoaded: string
+  percentLoaded: string;
 }
 
-export const PlayerContentShow: React.FC<PlayerContentProps> = ({ 
-  song, 
-  percentLoaded
-}) => {
-  const { volume, isPlaying, setVolume } = usePlayer();
-  const currentSong = useSelector(
-    (state: RootState) => state.global.currentSong
-  )
-  const downloads = useSelector(
-    (state: RootState) => state.global.downloads
-  )
-  const { downloadVideo } = useContext(MyContext)
-
-  const Icon = isPlaying ? BsPauseFill : BsPlayFill;
-  const VolumeIcon = volume === 0 ? HiSpeakerXMark : HiSpeakerWave;
-
-  const onPlayNext = () => {
-   
-  }
-
-  const onPlayPrevious = () => {
-    
-  }
-
-
-  
- 
-
+export const PlayerContentShow = ({ song, percentLoaded }: PlayerContentProps) => {
+  const { volume, setVolume } = usePlayer();
+  const downloads = useSelector((state: RootState) => state.global.downloads);
+  const currentSong = useSelector((state: RootState) => state.global.currentSong);
+  const { downloadVideo } = useContext(MyContext);
   const refresh = () => {
     try {
-      if(!currentSong) return
-      const findSongInDownloads = downloads[currentSong]
-      if(findSongInDownloads){
-      
-        downloadVideo(findSongInDownloads)
-      }
+      if (currentSong && downloads[currentSong]) downloadVideo(downloads[currentSong]);
     } catch (error) {
-      
+      console.error('Could not retry audio download', error);
     }
-  }
+  };
 
-
-
-  return ( 
-    <div className="grid grid-cols-2 md:grid-cols-3 h-full">
-        <div className="flex w-full justify-start">
-          <div className="flex items-center gap-x-4">
-            <MediaItem data={song} />
-            <AddToPlaylistButton song={song} />
-            <LikeButton songId={song.id} name={song.name} service={song.service} songData={song} />
-            <FaUndoAlt size={25} className=" ml-2 cursor-pointer" onClick={()=> {
-        refresh()
-       }} />
-          </div>
-        </div>
-
-        <div 
-          className="
-            flex 
-            md:hidden 
-            col-auto 
-            w-full 
-            justify-end 
-            items-center
-          "
-        >
-          <div 
-            onClick={()=> {}} 
-            className="
-              h-10
-              w-10
-              flex 
-              items-center 
-              justify-center 
-              rounded-full 
-              bg-white 
-              p-1 
-              cursor-pointer
-            "
-          >
-            <Icon size={30} className="text-black" />
-          </div>
-        
-        </div>
-
-        <div 
-          className="
-            hidden
-            h-full
-            md:flex 
-            justify-center 
-            items-center 
-            w-full 
-            max-w-[722px] 
-            gap-x-6
-          "
-        >
-          {/* <AiFillStepBackward
-            onClick={onPlayPrevious}
-            size={30} 
-            className="
-              text-neutral-400 
-              cursor-pointer 
-              hover:text-white 
-              transition
-            "
-          /> */}
-         
-             <CircularProgress />
-    
-          {percentLoaded}
-          {/* <AiFillStepForward
-            onClick={onPlayNext}
-            size={30} 
-            className="
-              text-neutral-400 
-              cursor-pointer 
-              hover:text-white 
-              transition
-            " 
-          /> */}
-        </div>
-       
-        <div className="hidden md:flex w-full justify-end pr-2">
-          <div className="flex items-center gap-x-2 w-[120px]">
-            <VolumeIcon 
-              onClick={()=> {}} 
-              className="cursor-pointer" 
-              size={34} 
-            />
-            <Slider 
-              value={volume} 
-              onChange={(value) => setVolume(value)}
-            />
-          </div>
-        </div>
-
+  return (
+    <div className="grid h-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 md:grid-cols-3">
+      <div className="flex min-w-0 items-center gap-1">
+        <div className="min-w-0 flex-1"><MediaItem showMetadata={false} data={song} /></div>
+        <AddToPlaylistButton song={song} />
+        <LikeButton songId={song.id} name={song.name} service={song.service} songData={song} />
+        <button type="button" aria-label="Retry audio download" onClick={refresh} className="p-1 text-neutral-300 transition-colors hover:text-white"><FaUndoAlt size={20} /></button>
       </div>
-   );
-}
- 
+      <div role="status" className="flex flex-col items-center gap-2 text-xs text-neutral-400">
+        <div aria-hidden="true" className="h-2 w-20 animate-pulse rounded-full bg-neutral-700 sm:w-28" />
+        <span>Loading {percentLoaded}</span>
+      </div>
+      <div className="hidden items-center justify-end gap-2 md:flex">
+        <HiSpeakerWave size={20} className="text-neutral-300" />
+        <div className="w-24"><Slider value={volume} onChange={setVolume} /></div>
+      </div>
+    </div>
+  );
+};

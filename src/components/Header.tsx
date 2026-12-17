@@ -1,152 +1,47 @@
-
-import { twMerge } from "tailwind-merge";
-import { RxCaretLeft, RxCaretRight } from "react-icons/rx";
-import { FaUserAlt } from "react-icons/fa";
-import { toast } from "react-hot-toast";
-import { HiHome } from "react-icons/hi";
-import { BiSearch } from "react-icons/bi";
-import Button from "./Button";
-import { RootState } from "../state/store";
-import { useDispatch, useSelector } from "react-redux";
-import { useCallback } from "react";
-import { addUser } from "../state/features/authSlice";
-
-
+import { useCallback } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import { twMerge } from 'tailwind-merge';
+import { HiHome } from 'react-icons/hi';
+import { BiSearch } from 'react-icons/bi';
+import Button from './Button';
+import { RootState } from '../state/store';
+import { addUser } from '../state/features/authSlice';
 
 interface HeaderProps {
   children: React.ReactNode;
   className?: string;
 }
 
-const Header: React.FC<HeaderProps> = ({
-  children,
-  className,
-}) => {
-  const username = useSelector((state: RootState) => state?.auth?.user?.name);
-  const dispatch = useDispatch()
-
-  async function getNameInfo(address: string) {
-    const response = await fetch("/names/address/" + address);
-    const nameData = await response.json();
-
-    if (nameData?.length > 0) {
-      return nameData[0].name;
-    } else {
-      return "";
-    }
-  }
-
+const Header = ({ children, className }: HeaderProps) => {
+  const username = useSelector((state: RootState) => state.auth.user?.name);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
   const askForAccountInformation = useCallback(async () => {
     try {
-      let account = await qortalRequest({
-        action: "GET_USER_ACCOUNT"
-      });
-
-      const name = await getNameInfo(account.address);
-      dispatch(addUser({ ...account, name }));
+      const account = await qortalRequest({ action: 'GET_USER_ACCOUNT' });
+      const response = await fetch('/names/address/' + account.address);
+      const names = await response.json();
+      dispatch(addUser({ ...account, name: names?.[0]?.name || '' }));
     } catch (error) {
       console.error(error);
     }
-  }, []);
+  }, [dispatch]);
 
   return (
-    <div
-      className={twMerge(`
-        h-fit 
-        bg-gradient-to-b 
-        from-emerald-800 
-        p-6
-        `,
-        className
-      )}>
-      <div className="w-full mb-4 flex items-center justify-between">
-        <div className="hidden md:flex gap-x-2 items-center">
-          {/* <button 
-            onClick={() => {}} 
-            className="
-              rounded-full 
-              bg-black 
-              flex 
-              items-center 
-              justify-center 
-              cursor-pointer 
-              hover:opacity-75 
-              transition
-            "
-          >
-            <RxCaretLeft className="text-white" size={35} />
-          </button>
-          <button 
-            onClick={() => {}} 
-            className="
-              rounded-full 
-              bg-black 
-              flex 
-              items-center 
-              justify-center 
-              cursor-pointer 
-              hover:opacity-75 
-              transition
-            "
-          >
-            <RxCaretRight className="text-white" size={35} />
-          </button> */}
+    <div className={twMerge('h-fit bg-gradient-to-b from-emerald-900/70 to-neutral-900 p-6', className)}>
+      <div className="mb-4 flex w-full items-center justify-between gap-3">
+        <div className="flex items-center gap-2 md:hidden">
+          <button type="button" aria-label="Home" onClick={() => navigate('/')} className="rounded-full bg-neutral-800/60 p-2 text-neutral-300 transition-colors hover:bg-neutral-700 hover:text-white"><HiHome size={20} /></button>
+          <button type="button" aria-label="Search" onClick={() => navigate('/search')} className="rounded-full bg-neutral-800/60 p-2 text-neutral-300 transition-colors hover:bg-neutral-700 hover:text-white"><BiSearch size={20} /></button>
         </div>
-        <div className="flex md:hidden gap-x-2 items-center">
-          <button 
-            onClick={() => {}} 
-            className="
-              rounded-full 
-              p-2 
-              bg-white 
-              flex 
-              items-center 
-              justify-center 
-              cursor-pointer 
-              hover:opacity-75 
-              transition
-            "
-          >
-            <HiHome className="text-black" size={20} />
-          </button>
-          <button 
-            onClick={() => {}} 
-            className="
-              rounded-full 
-              p-2 
-              bg-white 
-              flex 
-              items-center 
-              justify-center 
-              cursor-pointer 
-              hover:opacity-75 
-              transition
-            "
-          >
-            <BiSearch className="text-black" size={20} />
-          </button>
-        </div>
-        <div className="flex justify-between items-center gap-x-4">
-          {!username && (
-            <>
-              
-              <div>
-                <Button 
-                  onClick={()=> {
-                    askForAccountInformation()
-                  }} 
-                  className="bg-white px-6 py-2"
-                >
-                  Authenticate
-                </Button>
-              </div>
-            </>
-          )}
+        <div className="ml-auto">
+          {!username && <Button onClick={() => void askForAccountInformation()} className="px-6 py-2">Authenticate</Button>}
         </div>
       </div>
       {children}
     </div>
   );
-}
+};
 
 export default Header;

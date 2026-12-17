@@ -1,59 +1,37 @@
-import useOnPlay from "../hooks/useOnPlay";
-import { Song } from "../types";
-import { AddToPlaylistButton } from "./AddToPlayistButton";
-import LikeButton from "./LikeButton";
-import MediaItem from "./MediaItem";
-
-
+import { useMemo } from 'react';
+import useLegacyGenres from '../hooks/useLegacyGenres';
+import { applyLegacyGenres } from '../utils/legacyGenres';
+import useOnPlay from '../hooks/useOnPlay';
+import { Song } from '../types';
+import { AddToPlaylistButton } from './AddToPlayistButton';
+import LikeButton from './LikeButton';
+import MediaItem from './MediaItem';
+import EmptyState from './EmptyState';
 
 interface SearchContentProps {
   songs: Song[];
   playlistId?: string;
+  animate?: boolean;
 }
 
-const SearchContent: React.FC<SearchContentProps> = ({
-  songs,
-  playlistId
-}) => {
-  const onPlay = useOnPlay(songs, playlistId);
+const SearchContent = ({ songs, playlistId, animate = false }: SearchContentProps) => {
+  const { index: genres } = useLegacyGenres();
+  const tracks = useMemo(() => songs.map((song) => applyLegacyGenres(song, genres)), [songs, genres]);
+  const onPlay = useOnPlay(tracks, playlistId);
+  if (songs.length === 0) return <EmptyState title="No songs here yet" description="Discover new music and build a collection of your favorites." href="/newest" action="Browse Music" />;
 
-  if (songs.length === 0) {
-    return (
-      <div 
-        className="
-          flex 
-          flex-col 
-          gap-y-2 
-          w-full 
-          px-6 
-          text-neutral-400
-        "
-      >
-        No songs found.
-      </div>
-    )
-  }
-
-  return ( 
-    <div className="flex flex-col gap-y-2 w-full px-6">
-      {songs.map((song: Song) => (
-        <div 
-          key={song.id} 
-          className="flex items-center gap-x-4 w-full"
-        >
-          <div className="flex-1">
-            <MediaItem 
-              onClick={(id: string) => onPlay(id)} 
-              data={song}
-            />
-            <p className="ml-16 text-xs text-neutral-400">{song.genre || 'Uncategorized'}</p>
-          </div>
+  return (
+    <div className="flex w-full flex-col gap-1 px-3 sm:px-6">
+      {tracks.map((song, index) => (
+        <div key={song.id} style={animate ? { animationDelay: `${Math.min(index * 50, 500)}ms` } : undefined}
+          className={`flex w-full min-w-0 items-center gap-2 rounded-xl pr-2 transition-colors odd:bg-neutral-800/30 hover:bg-neutral-700/50 sm:gap-4 ${animate ? 'motion-safe:animate-fade-in' : ''}`}>
+          <div className="min-w-0 flex-1"><MediaItem data={song} onClick={onPlay} /></div>
           <AddToPlaylistButton song={song} />
           <LikeButton songId={song.id} name={song.name} service={song.service} songData={song} />
         </div>
       ))}
     </div>
   );
-}
- 
+};
+
 export default SearchContent;

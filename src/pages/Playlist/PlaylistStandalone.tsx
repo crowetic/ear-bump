@@ -1,19 +1,13 @@
 import React, { useMemo, useRef, useState } from 'react'
-import Header from '../../components/Header'
-import ListItem from '../../components/ListItem'
-import likeImg from '../../assets/img/liked.png'
-import PageContent from '../../components/PageContent'
-import SearchInput from '../../components/SearchInput'
+import PlaylistHeader from '../../components/PlaylistHeader'
+import MediaSkeleton from '../../components/MediaSkeleton'
+import EmptyState from '../../components/EmptyState'
 import SearchContent from '../../components/SearchContent'
-import LazyLoad from '../../components/common/LazyLoad'
 import { useFetchSongs } from '../../hooks/fetchSongs'
 import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from '../../state/store'
-import { PlayListsContent } from '../../components/PlaylistsContent'
 import { useParams } from 'react-router-dom'
 import { addToPlaylistHashMap, setImageCoverHash, setIsLoadingGlobal, setNewPlayList } from '../../state/features/globalSlice'
-import { AiFillEdit, AiFillHeart, AiOutlineHeart } from "react-icons/ai";
-import { FaPlay } from 'react-icons/fa'
 import useOnPlay from '../../hooks/useOnPlay'
 import { queueFetchAvatars } from '../../wrappers/GlobalWrapper'
 import useFavorites from '../../hooks/useFavorites'
@@ -36,6 +30,7 @@ export const PlaylistStandalone = ({
   const playlistHash = useSelector((state: RootState) => state.global.playlistHash);
   const imageCoverHash = useSelector((state: RootState) => state.global.imageCoverHash);
 
+  const [loading, setLoading] = useState(true)
   const [playListData, setPlaylistData] = useState<any>(null)
   console.log({playlists, playlistId})
 
@@ -103,6 +98,7 @@ export const PlaylistStandalone = ({
     } catch (error) {
     } finally {
       dispatch(setIsLoadingGlobal(false))
+      setLoading(false)
     }
   }, [])
   
@@ -113,6 +109,7 @@ export const PlaylistStandalone = ({
 
       if (existingVideo) {
         setPlaylistData(existingVideo)
+        setLoading(false)
       } else {
         getPlaylistData(name, playlistId)
       }
@@ -153,7 +150,6 @@ export const PlaylistStandalone = ({
    
   }, [playlistId , favoritesPlaylist])
  
-  const Icon = isLiked ? AiFillHeart : AiOutlineHeart;
  
 
   console.log({playListData})
@@ -199,126 +195,12 @@ export const PlaylistStandalone = ({
   }
 
   return (
-    <div 
-      className="
-        bg-neutral-900 
-        rounded-lg 
-        h-full 
-        w-full 
-        overflow-hidden 
-        overflow-y-auto
-      "
-      style={{
-        marginBottom: '80px'
-      }}
-    >
-      <Header>
-      <div className="mt-20">
-        <div 
-          className="
-            flex 
-            flex-col 
-            md:flex-row 
-            items-center 
-            gap-x-5
-            relative
-          "
-        >
-           <div style={{
-              position: 'absolute',
-              bottom: '10px',
-              right: '0px'
-            }}
-
-            
-            >
-          {playListData?.songs && playListData?.songs?.length > 0 && (
-            <div className='flex items-center gap-2'>
-                   <div 
-                   onClick={onClickPlayPlaylist}
-                   className="
-                     rounded-full 
-                     flex 
-                     items-center 
-                     justify-center 
-                     bg-green-500 
-                     p-4 
-                     drop-shadow-md 
-                     right-5
-                     group-hover:opacity-100 
-                     hover:scale-110
-                     cursor-pointer
-                   "
-                 >
-                   <FaPlay className="text-black" />
-                 </div>
-                 <button 
-      className="
-        cursor-pointer 
-        hover:opacity-75 
-        transition
-      "
-      disabled={!storageReady}
-      onClick={handleLike}
-    >
-      <Icon color={isLiked ? '#22c55e' : 'white'} size={40} />
-    </button>
-                 </div>
-              )}
-              </div>
-          {username === playListData?.user && (
-            <div style={{
-              position: 'absolute',
-              top: '10px',
-              right: '10px'
-            }}
-
-            onClick={onClickPlaylist}
-            >
-
-              <AiFillEdit className='cursor-pointer 
-              hover:opacity-75 
-              transition'
-              size={30}
-              />
-              </div>
-          )}
-          <div className="relative h-32 w-32 lg:h-44 lg:w-44">
-            <img
-              className="object-cover absolute"
-       
-              src={playListData?.image ?  playListData?.image : likeImg}
-              alt="Playlist"
-            />
-          </div>
-          <div className="flex flex-col gap-y-2 mt-4 md:mt-0">
-            <p className="hidden md:block font-semibold text-sm">
-              Playlist
-            </p>
-            <h1 
-              className="
-                text-white 
-                text-4xl 
-                sm:text-5xl 
-                lg:text-7xl 
-                font-bold
-              "
-            >
-              {playListData?.title}
-            </h1>
-            <p className="hidden md:block font-semibold text-sm">
-            {playListData?.description}
-            </p>
-          </div>
-        </div>
-      </div>
-    </Header>
-      {playListData && (
-        <SearchContent songs={songs} playlistId={playListData.id} />
-      )}
-      {/* <SearchContent songs={favoriteList} />
-      <LazyLoad onLoadMore={getPlaylistSongs}></LazyLoad> */}
+    <div className="h-full w-full overflow-y-auto rounded-xl bg-neutral-900 pb-6">
+      <PlaylistHeader playlist={playListData} isLiked={isLiked} storageReady={storageReady}
+        canEdit={Boolean(username && username === playListData?.user)} onPlay={onClickPlayPlaylist} onLike={handleLike} onEdit={onClickPlaylist} />
+      {playListData ? <SearchContent songs={songs} playlistId={playListData.id} /> : loading ? (
+        <div className="mt-4 px-6"><MediaSkeleton layout="list" count={6} /></div>
+      ) : <EmptyState title="Playlist unavailable" description="This playlist could not be loaded from QDN. Try browsing another collection." href="/playlists" action="Browse Playlists" />}
     </div>
-  
-  )
-}
+  );
+};

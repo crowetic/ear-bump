@@ -56,7 +56,7 @@ const Sidebar = ({ children, songs }: SidebarProps) => {
       icon: TbPlaylist,
       label: 'Playlists',
       href: '/playlists',
-      active: pathname === '/playlists'
+      active: pathname.startsWith('/playlists')
     },
     {
       icon: IoMdCloudUpload,
@@ -83,23 +83,24 @@ const Sidebar = ({ children, songs }: SidebarProps) => {
           gap-y-2 
           bg-black 
           h-full 
-          w-[300px] 
+          w-[260px] lg:w-[300px] shrink-0 transition-[width] duration-300
           p-2
         "
       >
         <Box>
-          <div className="flex flex-col gap-y-4 px-5 py-4">
+          <nav aria-label="Main navigation" className="flex flex-col gap-y-1 px-3 py-4">
+            <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-neutral-500">Discover</p>
             {routes.map((item) => (
               <SidebarItem key={item.label} {...item} />
             ))}
-          </div>
+          </nav>
         </Box>
         <Box className="overflow-y-auto h-full">
           <AddLibrary songs={songs} />
         </Box>
       </div>
-      <main className="h-full flex-1 overflow-y-auto py-2">
-        {children}
+      <main className="h-full min-w-0 flex-1 overflow-y-auto py-2">
+        <div key={pathname} className="h-full motion-safe:animate-fade-in">{children}</div>
       </main>
     </div>
   );

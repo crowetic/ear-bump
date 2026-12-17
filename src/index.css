@@ -27,3 +27,29 @@ body,
   font-family: Figtree
 }
 
+
+@layer base {
+  body {
+    @apply text-neutral-300;
+  }
+
+  button, [role="button"] {
+    @apply transition-all duration-200;
+  }
+
+  button:enabled:active, [role="button"]:active {
+    @apply scale-[0.97];
+  }
+
+  button:focus-visible, a:focus-visible, input:focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-emerald-400;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

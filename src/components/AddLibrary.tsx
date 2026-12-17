@@ -59,9 +59,10 @@ export const AddLibrary: React.FC<LibraryProps> = ({
     <>
 
       <div className="flex flex-col">
+        <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-neutral-500">Create</p>
         <div className="flex items-center justify-between px-5 pt-4">
           <div className="inline-flex items-center gap-x-2">
-            <BsMusicNote className="text-neutral-400" size={26} />
+            <BsMusicNote className="text-neutral-400" size={20} />
             <p className="text-neutral-400 font-medium text-md">
               Add Song
             </p>
@@ -79,7 +80,7 @@ export const AddLibrary: React.FC<LibraryProps> = ({
         </div>
         <div className="flex items-center justify-between px-5 pt-4">
           <div className="inline-flex items-center gap-x-2">
-            <BsMusicNoteList className="text-neutral-400" size={26} />
+            <BsMusicNoteList className="text-neutral-400" size={20} />
             <p className="text-neutral-400 font-medium text-md">
               Add Playlist
             </p>
@@ -98,13 +99,13 @@ export const AddLibrary: React.FC<LibraryProps> = ({
       </div>
       {newPlaylist && (
         <Portal>
-          <div className="bg-red-500 fixed top-10 right-5 p-3 flex flex-col space-y-2">
+          <div className="bg-neutral-800/95 border border-emerald-500/30 shadow-xl backdrop-blur-md rounded-xl fixed top-10 right-5 z-50 p-4 flex flex-col space-y-2">
             <div className="flex space-x-2">
               <p>{newPlaylist?.title || 'New Playlist'}</p>
               <p>{newPlaylist?.songs?.length}</p>
             </div>
             <button
-              className="bg-blue-500 text-white px-4 py-2 rounded"
+              className="bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-white px-4 py-2 rounded-lg"
               onClick={() => { uploadPlaylistModal.onOpen() }}
             >
               Save Playlist

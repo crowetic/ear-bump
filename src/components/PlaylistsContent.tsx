@@ -1,74 +1,23 @@
-import { useSelector } from "react-redux";
-import { PlayList } from "../state/features/globalSlice";
-import { Song } from "../types";
-import LikeButton from "./LikeButton";
-import MediaItem from "./MediaItem";
-import { RootState } from "../state/store";
-import { PlaylistItem } from "./PlaylistItem";
-import { useNavigate } from "react-router-dom";
-import { Skeleton } from "@mui/material";
+import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import { TbPlaylist } from 'react-icons/tb';
+import { PlayList } from '../state/features/globalSlice';
+import { RootState } from '../state/store';
+import { PlaylistItem } from './PlaylistItem';
+import EmptyState from './EmptyState';
+import MediaSkeleton from './MediaSkeleton';
 
-
-
-interface SearchContentProps {
-  playlists: PlayList[];
-}
-
-export const PlayListsContent: React.FC<SearchContentProps> = ({
-  playlists
-}) => {
-  const playlistHash = useSelector((state: RootState) => state.global.playlistHash);  
-  const navigate = useNavigate()
-
-  // if (songs.length === 0) {
-  //   return (
-  //     <div 
-  //       className="
-  //         flex 
-  //         flex-col 
-  //         gap-y-2 
-  //         w-full 
-  //         px-6 
-  //         text-neutral-400
-  //       "
-  //     >
-  //       No songs found.
-  //     </div>
-  //   )
-  // }
-
-  return ( 
-    <div className="flex flex-col gap-y-2 w-full px-6">
-      {playlists.map((playlist: PlayList) => {
-         const existingPlaylist = playlistHash[playlist.id]
-         let playlistObj = playlist
-         if (existingPlaylist) {
-          playlistObj = existingPlaylist
-         } else return <Skeleton
-         variant="rectangular"
-         style={{
-           width: '100%',
-           height: '64px'
-         }}
-       />
-        return (
-          <div 
-            key={playlistObj.id} 
-            className="flex items-center gap-x-4 w-full"
-          >
-            <div className="flex-1">
-              <PlaylistItem 
-                onClick={() => {
-                  navigate(`/playlists/${playlistObj.user}/${playlistObj.id}`)
-                }} 
-                data={playlistObj}
-              />
-            </div>
-            {/* <LikeButton songId={song.id} name={song.name} service={song.service} songData={song} /> */}
-          </div>
-        )
+export const PlayListsContent = ({ playlists }: { playlists: PlayList[] }) => {
+  const hash = useSelector((state: RootState) => state.global.playlistHash);
+  const navigate = useNavigate();
+  if (playlists.length === 0) return <EmptyState icon={TbPlaylist} title="No playlists here yet" description="Search for a playlist or make one with your favorite tracks." href="/search" action="Discover Music" />;
+  return (
+    <div className="flex w-full flex-col gap-3 px-3 py-3 sm:px-6">
+      {playlists.map((playlist) => {
+        const data = hash[playlist.id];
+        if (!data) return <MediaSkeleton key={playlist.id} layout="list" count={1} />;
+        return <PlaylistItem key={data.id} data={data} onClick={() => navigate(`/playlists/${encodeURIComponent(data.user || data.name || '')}/${encodeURIComponent(data.id)}`)} />;
       })}
     </div>
   );
-}
- 
+};

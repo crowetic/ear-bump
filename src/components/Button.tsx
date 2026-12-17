@@ -18,17 +18,17 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(({
         `
         w-full 
         rounded-full 
-        bg-green-500
+        bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600
         border
         border-transparent
         px-3 
         py-3 
         disabled:cursor-not-allowed 
         disabled:opacity-50
-        text-black
+        text-white
         font-bold
-        hover:opacity-75
-        transition
+        active:scale-[0.97]
+        transition-all duration-200
       `,
         disabled && 'opacity-75 cursor-not-allowed',
         className

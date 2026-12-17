@@ -26,3 +26,6 @@ dist-ssr
 # Local catalog HTTP cache and Python bytecode
 .cache/
 __pycache__/
+
+# Generated code graph
+codegraph-cache/

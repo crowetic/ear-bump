@@ -65,13 +65,13 @@ export const Library = () => {
     <Header>
     <div className="mt-5 mb-5">
          <button
-                  className={ `${mode === 'songs' ? 'bg-neutral-100/10': ''} text-white px-4 py-2 rounded mr-5` }
+                  className={ `${mode === 'songs' ? 'bg-emerald-500 text-white hover:bg-emerald-400 active:bg-emerald-600' : 'bg-neutral-800 text-neutral-300 hover:bg-neutral-700'} px-4 py-2 rounded-full mr-3` }
                    onClick={() => { setMode('songs') }}
                  >
                    My Songs
                  </button>
                  <button
-                   className={ `${mode === 'playlists' ? 'bg-neutral-100/10': ''} text-white px-4 py-2 rounded` }
+                   className={ `${mode === 'playlists' ? 'bg-emerald-500 text-white hover:bg-emerald-400 active:bg-emerald-600' : 'bg-neutral-800 text-neutral-300 hover:bg-neutral-700'} px-4 py-2 rounded-full` }
                    onClick={() => { setMode('playlists') }}
                  >
                    My Playlists
@@ -103,7 +103,7 @@ export const Library = () => {
             <h1 
               className="
                 text-white 
-                text-lg 
+                text-xl tracking-tight
                 font-bold
               "
             >

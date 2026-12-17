@@ -1,139 +1,56 @@
+import { MdPlaylistAdd } from 'react-icons/md';
+import { useDispatch, useSelector } from 'react-redux';
+import SongMetadataBadges from './SongMetadataBadges';
+import PlayButton from './PlayButton';
+import { Song } from '../types';
+import { RootState } from '../state/store';
+import { setNewPlayList } from '../state/features/globalSlice';
+import { songWithoutLegacyMetadata } from '../utils/legacyGenres';
+import { artistName } from '../utils/songMetadata';
+import radioImg from '../assets/img/radio-cassette.webp';
 
-
-import PlayButton from "./PlayButton";
-import { Song } from "../types";
-import { useDispatch, useSelector } from "react-redux";
-import { RootState } from "../state/store";
-import radioImg from '../assets/img/radio-cassette.webp'
-import { setNewPlayList } from "../state/features/globalSlice";
-import {MdPlaylistAdd} from 'react-icons/md'
 interface SongItemProps {
   data: Song;
   onClick: (id: string) => void;
+  thumbnail?: string;
 }
 
-const SongItem: React.FC<SongItemProps> = ({
-  data,
-  onClick
-}) => {
-  const imageCoverHash = useSelector((state: RootState) => state.global.imageCoverHash);
-  const newPlaylist = useSelector((state: RootState) => state?.global.newPlayList);
+const SongItem = ({ data, onClick, thumbnail }: SongItemProps) => {
+  const covers = useSelector((state: RootState) => state.global.imageCoverHash);
+  const newPlaylist = useSelector((state: RootState) => state.global.newPlayList);
+  const dispatch = useDispatch();
+  const addSongToPlaylist = () => {
+    if (!newPlaylist || newPlaylist.songs.some((song) => song.identifier === data.id)) return;
+    const metadata = songWithoutLegacyMetadata(data);
+    dispatch(setNewPlayList({ ...newPlaylist, songs: [...newPlaylist.songs, {
+      identifier: metadata.id, name: metadata.name, service: 'AUDIO', title: metadata.title, author: metadata.author,
+      artist: metadata.artist, album: metadata.album, duration: metadata.duration, genre: metadata.genre, mood: metadata.mood,
+      bpm: metadata.bpm, releaseDate: metadata.releaseDate, explicit: metadata.explicit, tags: metadata.tags,
+      source: metadata.source, audio: metadata.audio, coverArt: metadata.coverArt, description: metadata.description, metadataDescription: metadata.metadataDescription
+    }] }));
+  };
 
-
-  const dispatch = useDispatch()
-
-  const addSongToPlaylist = (song: Song)=> {
-    if(!newPlaylist) return
-    if(newPlaylist && newPlaylist?.songs?.find((item)=> song.id === item.identifier)){
-      return
-    }
-  const playlist = {
-    ...newPlaylist,
-    songs: [...newPlaylist.songs, {
-      identifier: song.id,
-      name: song.name,
-      service: 'AUDIO',
-      title: song.title,
-      author: song.author
-    }]
-  }
-  dispatch(setNewPlayList(playlist))
-  }
-  return ( 
-    <div
-    onClick={() => onClick(data.id)}
-    className="
-      relative 
-      group 
-      flex 
-      flex-col 
-      items-center 
-      justify-center 
-      rounded-md 
-      overflow-hidden 
-      gap-x-4 
-      bg-neutral-400/5 
-      hover:bg-neutral-400/10 
-      transition 
-      p-3
-    "
-  >
-    <div 
-      className="
-        relative 
-        aspect-square 
-        w-full
-        h-full 
-        rounded-md 
-        overflow-hidden
-      "
-    >
-      <img
-        className="object-cover absolute"
-        src={imageCoverHash[data.id] || radioImg}
-        alt="Image"
-      />
-      {newPlaylist && (
-        <button
-        className="
-        absolute top-3 left-3
-          transition 
-          opacity-0 
-          rounded-full 
-          flex 
-          items-center 
-          justify-center 
-          bg-green-500 
-          p-3
-          drop-shadow-md 
-          translate
-          translate-y-1/4
-          group-hover:opacity-100 
-          group-hover:translate-y-0
-          hover:scale-110
-        "
-      >
-        <MdPlaylistAdd 
-          className="text-black h-6 w-6" 
-          onClick={(event: any) => {
-            event.stopPropagation();
-            addSongToPlaylist(data)
-            // Handle the 'add to playlist' logic here
-          }}
-        />
+  return (
+    <article className="group relative overflow-hidden rounded-xl bg-neutral-800/60 p-3 transition-all duration-200 hover:scale-[1.02] hover:bg-neutral-800/80 hover:shadow-xl focus-within:shadow-lg">
+      <button type="button" onClick={() => onClick(data.id)} aria-label={`Play ${data.title}`}
+        className="block w-full text-left active:scale-[0.97]">
+        <div className="relative aspect-square overflow-hidden rounded-lg">
+          <img src={covers[data.id] || thumbnail || radioImg} alt="" loading="lazy" className="h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+          <div className="absolute bottom-3 right-3"><PlayButton /></div>
+        </div>
+        <div className="pt-3">
+          <p className="truncate text-sm font-medium text-white">{data.title || 'Untitled track'}</p>
+          <p className="mt-1 truncate text-xs text-neutral-400">{artistName(data) || data.name}</p>
+          <span className="mt-2 block"><SongMetadataBadges song={data} /></span>
+        </div>
       </button>
-      )}
-    
-      
-    </div>
-    <div className="flex flex-col items-start w-full pt-4 gap-y-1">
-      <p className="font-semibold truncate w-full">
-        {data?.title}
-      </p>
-      <p 
-        className="
-          text-neutral-400 
-          text-sm 
-          pb-4 
-          w-full 
-          truncate
-        "
-      >
-        By {data?.author}
-      </p>
-    </div>
-    <div 
-      className="
-        absolute 
-        bottom-24 
-        right-5
-      "
-    >
-      <PlayButton />
-    </div>
-  </div>
-  
-   );
-}
- 
+      {newPlaylist && <button type="button" onClick={addSongToPlaylist} aria-label={`Add ${data.title} to playlist`}
+        className="absolute left-5 top-5 rounded-full bg-emerald-500 p-2 text-white shadow-lg transition-all hover:bg-emerald-400 active:scale-[0.97] active:bg-emerald-600">
+        <MdPlaylistAdd size={20} />
+      </button>}
+    </article>
+  );
+};
+
 export default SongItem;
