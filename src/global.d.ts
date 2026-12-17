@@ -55,5 +55,3 @@ declare global {
     ) => Promise<FileSystemFileHandle>
   }
 }
-
-declare module 'use-sound';

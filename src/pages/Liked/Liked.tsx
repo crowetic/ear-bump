@@ -17,7 +17,7 @@ export const Liked = () => {
   const address = useSelector((state: RootState) => state.auth.user?.address);
   const [mode, setMode] = useState('songs');
   const { getLikedSongs } = useFetchSongs();
-  const onPlay = useOnPlay(favoriteList, 'likedPlaylist');
+  const onPlay = useOnPlay(favoriteList);
 
   return (
     <div className="h-full w-full overflow-y-auto rounded-xl bg-neutral-900 pb-6">
@@ -42,7 +42,7 @@ export const Liked = () => {
       </Header>
       {address && !accountStorageReady ? <div className="px-6"><MediaSkeleton layout="list" count={6} /></div> : mode === 'playlists' ? <FavPlaylists /> : (
         <>
-          {favoriteList.length === 0 ? <EmptyState title="Your favorites start here" description="Tap the heart on a song to keep it close." href="/newest" action="Browse Music" /> : <SearchContent songs={favoriteList} playlistId="likedPlaylist" />}
+          {favoriteList.length === 0 ? <EmptyState title="Your favorites start here" description="Tap the heart on a song to keep it close." href="/newest" action="Browse Music" /> : <SearchContent songs={favoriteList} />}
           {favorites && <LazyLoad onLoadMore={getLikedSongs} />}
         </>
       )}

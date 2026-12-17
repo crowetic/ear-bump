@@ -1,108 +1,65 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSelector } from 'react-redux';
+import type { RootState } from '../state/store';
+import type { Song } from '../types';
+import { AudioState, prepareAudio, watchAudio } from '../utils/audioRetrieval';
+import { upcoming } from '../utils/playbackQueue';
+import { resourcePath } from '../utils/songResources';
+import PlayerContent from './PlayerContent';
+import { PlayerContentShow } from './PlayerContentShow';
+import PlaybackSession from './PlaybackSession';
 
+const ActiveTrack = ({ song }: { song: Song }) => {
+  const [attempt, setAttempt] = useState(0);
+  const [state, setState] = useState<AudioState>({ percent: 0, ready: song.status?.status === 'READY' });
 
-import PlayerContent from "./PlayerContent";
-import { useSelector } from "react-redux";
-import { RootState } from "../state/store";
-import { PlayerContentShow } from "./PlayerContentShow";
-import { useContext, useEffect, useMemo, useRef } from "react";
-import { MyContext } from "../wrappers/DownloadWrapper";
-
-const Player = () => {
-  const { downloadVideo } = useContext(MyContext)
-
-  const hasRedownloaded = useRef(false)
-  const currentSong = useSelector(
-    (state: RootState) => state.global.currentSong
-  )
-  const downloads = useSelector(
-    (state: RootState) => state.global.downloads
-  )
-
-  useEffect(()=> {
-    if(currentSong){
-      hasRedownloaded.current = false
-    }
-  }, [currentSong])
-
-  
-  const status = useMemo(()=> {
-    let statusVar = ""
-    let song = null
-    if (currentSong && downloads[currentSong]) {
-      song = downloads[currentSong]
-    }
-    if(song){
-      statusVar = song?.status?.status || ""
-    }
-    return statusVar
-
-  }, [downloads, currentSong])
-  const songItem = useMemo(()=> {
-    let song = null
-    if (currentSong && downloads[currentSong]) {
-      song = downloads[currentSong]
-
-    }
-   
-    return song
-
-  }, [downloads, currentSong])
-
-  
-
-  let song: any = null
-
-  if (currentSong && downloads[currentSong]) {
-    song = downloads[currentSong]
-  }
-  let songUrl = null
-
-  if (song && song?.status?.status === 'READY' &&
-    !!song.url) {
-    songUrl = song.url
-  }
-
-  const refetch = async ({name, service, identifier}: any)=> {
-    try {
-      await qortalRequest({
-        action: 'GET_QDN_RESOURCE_PROPERTIES',
-        name,
-        service,
-        identifier
-      })
-    } catch (error) {
-      
-    }
-   
-  }
+  const fail = useCallback(() => setState({ percent: 0, failed: true }), []);
 
   useEffect(() => {
-    if (
-      songItem && status === 'DOWNLOADED' &&
-        hasRedownloaded?.current === false
-    ) {
-     
-   
-        refetch({
-          name: songItem.name,
-          service: 'AUDIO',
-          identifier: songItem.id
-        })
-
-   
-      hasRedownloaded.current = true
-    }
-  }, [status, songItem])
-
-  if (!song) return null;
+    if (!attempt && song.status?.status === 'READY') return;
+    return watchAudio(song, setState);
+  }, [attempt, song]);
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 h-[80px] w-full border-t border-neutral-700/50 bg-neutral-900/80 px-2 py-2 backdrop-blur-md motion-safe:animate-slide-up sm:px-4">
-      {songUrl ? <PlayerContent key={song.id} song={song} songUrl={songUrl} /> : (
-        <PlayerContentShow song={song} percentLoaded={`${song?.status?.percentLoaded || 0}%`} />
-      )}
+    <div className="fixed inset-x-0 bottom-0 z-40 h-[80px] w-full border-t border-neutral-700/50 bg-neutral-900/95 px-2 py-2 backdrop-blur-md sm:px-4">
+      {state.ready ? (
+        <PlayerContent song={song} songUrl={resourcePath('AUDIO', song.name, song.id)}
+          onFailure={fail} />
+      ) : <PlayerContentShow song={song} state={state} retry={() => {
+        setState({ percent: 0 });
+        setAttempt(value => value + 1);
+      }} />}
     </div>
   );
+};
+
+const Player = () => {
+  const current = useSelector((state: RootState) => state.global.currentSong);
+  const queue = useSelector((state: RootState) => state.global.nowPlayingPlaylist);
+  const repeat = useSelector((state: RootState) => state.global.repeat);
+  const playing = useSelector((state: RootState) => state.global.isPlaying);
+  const request = useSelector((state: RootState) => state.global.playbackRequest);
+  const preload = useSelector((state: RootState) => state.global.preload);
+  const prepared = useRef(new Set<string>());
+  const song = queue.find(item => item.id === current);
+
+  useEffect(() => {
+    if (!playing || !preload) return;
+    const next = upcoming(queue, current, repeat).filter(item => item.status?.status !== 'READY');
+    const keys = next.map(item => JSON.stringify([item.name, item.id]));
+    const timers = next.map((item, i) => setTimeout(() => {
+      if (prepared.current.has(keys[i])) return;
+      prepared.current.add(keys[i]);
+      void prepareAudio(item);
+    }, 2000 + i * 3000));
+    prepared.current = new Set(keys.filter(key => prepared.current.has(key)));
+    return () => timers.forEach(clearTimeout);
+  }, [playing, preload, current, queue, repeat]);
+
+  return <>
+    <PlaybackSession />
+    {song && <ActiveTrack key={request} song={song} />}
+  </>;
 };
 
 export default Player;

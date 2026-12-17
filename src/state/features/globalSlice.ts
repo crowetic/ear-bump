@@ -19,7 +19,6 @@ interface GlobalState {
   storageAddress: string | null
   accountStorageReady: boolean
   isLoadingGlobal: boolean
-  downloads: any
   userAvatarHash: Record<string, string>
   songHash: Record<string, string>
   imageCoverHash: Record<string, string>
@@ -34,7 +33,8 @@ interface GlobalState {
   currentSong: string | null
   isPlaying: boolean
   position: number
-  shuffle: boolean
+  originalOrder: string[] | null
+  preload: boolean
   repeat: RepeatMode
   favorites: null | Favorites
   favoritesPlaylist: null | PlayList[]
@@ -45,7 +45,6 @@ interface GlobalState {
   playlists: PlayList[]
   myPlaylists: PlayList[]
   playlistHash: Record<string, PlayList>
-  currentPlaylist: string
   playlistQueried: PlayList[]
   isQueryingPlaylist: boolean
   randomPlaylist: null | PlayList
@@ -103,7 +102,6 @@ const initialState: GlobalState = {
   storageAddress: null,
   accountStorageReady: false,
   isLoadingGlobal: false,
-  downloads: {},
   userAvatarHash: {},
   imageCoverHash: {},
   songHash: {},
@@ -118,7 +116,8 @@ const initialState: GlobalState = {
   currentSong: null,
   isPlaying: false,
   position: 0,
-  shuffle: false,
+  originalOrder: null,
+  preload: true,
   repeat: 'all',
   favorites: null,
   favoriteList: [],
@@ -128,7 +127,6 @@ const initialState: GlobalState = {
   playlists: [],
   myPlaylists: [],
   playlistHash: {},
-  currentPlaylist: 'nowPlayingPlaylist',
   playlistQueried: [],
   isQueryingPlaylist: false,
   favoritesPlaylist: null,
@@ -158,18 +156,6 @@ export const globalSlice = createSlice({
     },
     setIsLoadingGlobal: (state, action) => {
       state.isLoadingGlobal = action.payload
-    },
-    setAddToDownloads: (state, action) => {
-      const download = action.payload
-      state.downloads[download.identifier] = download
-    },
-    updateDownloads: (state, action) => {
-      const { identifier } = action.payload
-      const download = action.payload
-      state.downloads[identifier] = {
-        ...state.downloads[identifier],
-        ...download
-      }
     },
     setUserAvatarHash: (state, action) => {
       const avatar = action.payload
@@ -258,27 +244,23 @@ export const globalSlice = createSlice({
         }
       })
     },
-    setCurrentSong: (state, action: PayloadAction<string | null>) => {
-      if (state.currentSong !== action.payload) {
-        state.position = 0
-        state.isPlaying = false
-      }
-      state.currentSong = action.payload
-    },
     startPlayback: (state, action: PayloadAction<{
-      id: string;
-      playlistId: string;
-      songs?: Song[];
+      id: string; songs?: Song[]; originalOrder?: string[]; position?: number; repeat?: RepeatMode
     }>) => {
-      const { id, playlistId, songs } = action.payload
-      state.currentPlaylist = playlistId
-      if (playlistId === 'nowPlayingPlaylist' && songs) {
+      const { id, songs, originalOrder, position, repeat } = action.payload
+      if (songs) {
         state.nowPlayingPlaylist = songs
+        state.originalOrder = originalOrder ?? null
       }
-      state.position = 0
+      if (repeat) state.repeat = repeat
+      state.position = position ?? 0
       state.isPlaying = false
       state.playbackRequest += 1
       state.currentSong = id
+    },
+    replaceQueue: (state, action: PayloadAction<{ songs: Song[]; originalOrder: string[] | null }>) => {
+      state.nowPlayingPlaylist = action.payload.songs
+      state.originalOrder = action.payload.originalOrder
     },
     setIsPlaying: (state, action: PayloadAction<boolean>) => {
       state.isPlaying = action.payload
@@ -286,9 +268,7 @@ export const globalSlice = createSlice({
     setPlaybackPosition: (state, action: PayloadAction<number>) => {
       state.position = action.payload
     },
-    setShuffle: (state, action: PayloadAction<boolean>) => {
-      state.shuffle = action.payload
-    },
+    setPreload: (state, action: PayloadAction<boolean>) => { state.preload = action.payload },
     setRepeat: (state, action: PayloadAction<RepeatMode>) => {
       state.repeat = action.payload
     },
@@ -349,16 +329,6 @@ export const globalSlice = createSlice({
     setFavoritesFromStoragePlaylists: (state, action) => {
       state.favoritesPlaylist = action.payload
     },
-    upsertNowPlayingPlaylist: (state, action) => {
-      action.payload.forEach((song: Song) => {
-        const index = state.nowPlayingPlaylist.findIndex((p) => p.id === song.id)
-        if (index !== -1) {
-          state.nowPlayingPlaylist[index] = song
-        } else {
-          state.nowPlayingPlaylist.push(song)
-        }
-      })
-    },
     setVolumePlayer: (state, action: PayloadAction<number>) => {
       state.volume = action.payload
     },
@@ -368,9 +338,6 @@ export const globalSlice = createSlice({
     addToPlaylistHashMap: (state, action) => {
       const playlist = action.payload
       state.playlistHash[playlist.id] = playlist
-    },
-    setCurrentPlaylist: (state, action) => {
-      state.currentPlaylist = action.payload
     },
     setIsQueryingPlaylist: (state, action) => {
       state.isQueryingPlaylist = action.payload
@@ -383,6 +350,14 @@ export const globalSlice = createSlice({
     builder.addCase(addUser, (state, action) => {
       const address = action.payload?.address || null
       if (address === state.storageAddress) return
+      state.currentSong = null
+      state.nowPlayingPlaylist = []
+      state.originalOrder = null
+      state.isPlaying = false
+      state.position = 0
+      state.repeat = 'all'
+      state.preload = true
+      state.playbackRequest += 1
       state.storageAddress = address
       state.accountStorageReady = false
       state.favorites = null
@@ -399,18 +374,16 @@ export const {
   recordPlaybackHistory,
   restartPlayback,
   setIsLoadingGlobal,
-  setAddToDownloads,
-  updateDownloads,
   setUserAvatarHash,
   setImageCoverHash,
   upsertMyLibrary,
   upsertRecent,
-  setCurrentSong,
   startPlayback,
+  replaceQueue,
   setIsPlaying,
   setPlaybackPosition,
-  setShuffle,
   setRepeat,
+  setPreload,
   upsertQueried,
   setQueriedValue,
   resetQueriedList,
@@ -419,12 +392,10 @@ export const {
   removeFavSong,
   upsertFavorite,
   setFavoritesFromStorage,
-  upsertNowPlayingPlaylist,
   setVolumePlayer,
   setNewPlayList,
   upsertPlaylists,
   addToPlaylistHashMap,
-  setCurrentPlaylist,
   upsertQueriedPlaylist,
   setQueriedValuePlaylist,
   resetQueriedListPlaylist,

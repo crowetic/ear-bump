@@ -176,7 +176,7 @@ export const PlaylistStandalone = ({
 
    
   }
-  const onPlay = useOnPlay(songs, playListData?.id)
+  const onPlay = useOnPlay(songs)
   const onClickPlayPlaylist = () => {
     if (songs.length === 0) return
     onPlay(songs[0].id)
@@ -198,7 +198,7 @@ export const PlaylistStandalone = ({
     <div className="h-full w-full overflow-y-auto rounded-xl bg-neutral-900 pb-6">
       <PlaylistHeader playlist={playListData} isLiked={isLiked} storageReady={storageReady}
         canEdit={Boolean(username && username === playListData?.user)} onPlay={onClickPlayPlaylist} onLike={handleLike} onEdit={onClickPlaylist} />
-      {playListData ? <SearchContent songs={songs} playlistId={playListData.id} /> : loading ? (
+      {playListData ? <SearchContent songs={songs} /> : loading ? (
         <div className="mt-4 px-6"><MediaSkeleton layout="list" count={6} /></div>
       ) : <EmptyState title="Playlist unavailable" description="This playlist could not be loaded from QDN. Try browsing another collection." href="/playlists" action="Browse Playlists" />}
     </div>

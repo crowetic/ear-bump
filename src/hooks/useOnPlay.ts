@@ -2,7 +2,7 @@
 import usePlayer from "./usePlayer";
 import { Song } from "../types";
 
-const useOnPlay = (songs: Song[], playlistId = 'nowPlayingPlaylist') => {
+const useOnPlay = (songs: Song[]) => {
   const player = usePlayer();
 
 
@@ -10,7 +10,7 @@ const useOnPlay = (songs: Song[], playlistId = 'nowPlayingPlaylist') => {
 
 
     const song = songs.find((item) => item.id === id);
-    if (song) player.startTrack(song, playlistId, songs);
+    if (song) player.startTrack(song, songs);
   }
 
   return onPlay;

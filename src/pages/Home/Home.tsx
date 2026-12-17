@@ -1,3 +1,4 @@
+import { ResumePlayback } from '../../components/PlaybackSession';
 import PrivateCollectionsComingSoon from '../../components/PrivateCollectionsComingSoon';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { shallowEqual, useSelector } from 'react-redux';
@@ -71,6 +72,7 @@ export const Home = () => {
           }} className={`${tile} disabled:opacity-50 disabled:hover:translate-y-0`}><BsShuffle size={24} className="shrink-0 text-teal-400" />Surprise Me</button>
         </div>
       </Header>
+      {!currentSong && accountStorageReady && <ResumePlayback />}
       {firstVisit && <section className="mx-6 my-4 rounded-xl border border-emerald-500/20 bg-gradient-to-r from-emerald-900/30 to-neutral-800/60 p-6">
         <h2 className="text-xl font-bold tracking-tight text-white">Get Started</h2>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-neutral-300">Welcome to ear-bump, your home for independent music on QDN. Discover a new favorite, like a song and make a playlist of your own.</p>

@@ -15,7 +15,6 @@ import { Layout } from "./components/layout/Layout";
 import ModalProvider from "./wrappers/ModalProvider";
 import { Search } from "./pages/Search/Search";
 import ToasterProvider from "./wrappers/ToasterProvider";
-import DownloadWrapper from "./wrappers/DownloadWrapper";
 import { Liked } from "./pages/Liked/Liked";
 import { Library } from "./pages/Library/Library";
 import { Playlists } from "./pages/Playlists/Playlists";
@@ -37,7 +36,6 @@ function App() {
     <Provider store={store}>
   
         <Notification />
-        <DownloadWrapper>
         <GlobalWrapper setTheme={(val: string) => setTheme(val)}>
           <ModalProvider />
           <ToasterProvider />
@@ -59,7 +57,6 @@ function App() {
           </Layout>
        
         </GlobalWrapper>
-        </DownloadWrapper>
     </Provider>
   );
 }

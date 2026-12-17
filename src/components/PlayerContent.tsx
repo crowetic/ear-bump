@@ -1,6 +1,6 @@
-import useSound from "use-sound";
-import { useEffect, useState } from "react";
-import { useDispatch, useSelector, useStore } from "react-redux";
+import { toast } from 'react-hot-toast';
+import { useEffect, useRef, useState } from "react";
+import { useSelector, useStore } from "react-redux";
 import { BsPauseFill, BsPlayFill } from "react-icons/bs";
 import { HiSpeakerWave, HiSpeakerXMark } from "react-icons/hi2";
 import { AiFillStepBackward, AiFillStepForward } from "react-icons/ai";
@@ -10,87 +10,107 @@ import Slider from "./Slider";
 import { Song } from "../types";
 import usePlayer from "../hooks/usePlayer";
 import LikeButton from "./LikeButton";
-import { upsertNowPlayingPlaylist } from "../state/features/globalSlice";
 import { RootState } from "../state/store";
 import { AddToPlaylistButton } from "./AddToPlayistButton";
 
 interface PlayerContentProps {
   song: Song;
   songUrl: string;
+  onFailure: () => void;
 }
 
-const PlayerContent: React.FC<PlayerContentProps> = ({ song, songUrl }) => {
+const PlayerContent: React.FC<PlayerContentProps> = ({ song, songUrl, onFailure }) => {
   const {
-    isPlaying, position, volume, playNext, playPrevious,
+    isPlaying, volume, playNext, playPrevious,
     setIsPlaying, setPosition, setVolume, playbackRequest, recordPlayback
   } = usePlayer();
-  const dispatch = useDispatch();
+  const position = useSelector((state: RootState) => state.global.position);
   const store = useStore<RootState>();
-  const [isLoaded, setIsLoaded] = useState(false);
-  const accountStorageReady = useSelector((state: RootState) => state.global.accountStorageReady);
+  const audio = useRef<HTMLAudioElement>(null);
+  const initialPosition = useRef(position);
+  const [duration, setDuration] = useState(0);
   const Icon = isPlaying ? BsPauseFill : BsPlayFill;
   const VolumeIcon = volume === 0 ? HiSpeakerXMark : HiSpeakerWave;
-
-  const [play, { pause, sound }] = useSound(songUrl, {
-    volume,
-    onplay: () => {
-      if (store.getState().global.currentSong !== song.id) return;
-      recordPlayback(song);
-      setIsLoaded(true);
-      setIsPlaying(true);
-    },
-    onend: () => {
-      if (store.getState().global.currentSong !== song.id) return;
-      setIsPlaying(false);
-      playNext(true);
-    },
-    onpause: () => {
-      if (store.getState().global.currentSong === song.id) setIsPlaying(false);
-    },
-    format: ['mp3', 'wav', 'ogg']
-  });
+  const active = () => store.getState().global.playbackRequest === playbackRequest;
 
   useEffect(() => {
-    if (!sound) return;
-    sound.stop();
-    sound.seek(store.getState().global.position);
-    sound.play();
-  }, [sound, store, playbackRequest]);
-
-  useEffect(() => () => { sound?.unload(); }, [sound]);
+    if (audio.current) audio.current.volume = volume;
+  }, [volume]);
 
   useEffect(() => {
-    if (isPlaying && accountStorageReady) recordPlayback(song);
-  }, [accountStorageReady, isPlaying, recordPlayback, song]);
+    const element = audio.current;
+    if (!element) return;
+    // A READY node can still stall while serving audio. A rejected autoplay
+    // request, however, just needs a user gesture and must not time out.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const cancel = () => { clearTimeout(timer); timer = undefined; };
+    const watch = () => {
+      if (timer || element.paused) return;
+      timer = setTimeout(() => {
+        if (store.getState().global.playbackRequest !== playbackRequest) return;
+        setIsPlaying(false);
+        onFailure();
+      }, 45000);
+    };
+    element.addEventListener('play', watch);
+    element.addEventListener('waiting', watch);
+    element.addEventListener('playing', cancel);
+    element.addEventListener('pause', cancel);
+    element.addEventListener('error', cancel);
+    void element.play().catch(cancel);
+    return () => {
+      cancel();
+      element.removeEventListener('play', watch);
+      element.removeEventListener('waiting', watch);
+      element.removeEventListener('playing', cancel);
+      element.removeEventListener('pause', cancel);
+      element.removeEventListener('error', cancel);
+      element.pause();
+      element.removeAttribute('src');
+      element.load();
+    };
+  }, [onFailure, playbackRequest, setIsPlaying, store]);
+
+  useEffect(() => {
+    const session = navigator.mediaSession;
+    if (!session) return;
+    if (typeof MediaMetadata !== 'undefined') {
+      session.metadata = new MediaMetadata({ title: song.title, artist: song.artist || song.author, album: song.album });
+    }
+    const actions: [MediaSessionAction, () => void][] = [
+      ['play', () => { void audio.current?.play().catch(() => undefined); }],
+      ['pause', () => audio.current?.pause()],
+      ['nexttrack', () => playNext()],
+      ['previoustrack', playPrevious]
+    ];
+    const supported: MediaSessionAction[] = [];
+    for (const [name, handler] of actions) {
+      try {
+        session.setActionHandler(name, handler);
+        supported.push(name);
+      } catch { /* Embedded hosts may support only a subset of actions. */ }
+    }
+    return () => {
+      for (const name of supported) session.setActionHandler(name, null);
+      session.metadata = null;
+    };
+  }, [song, playNext, playPrevious]);
 
   const handlePlay = () => {
-    if (isPlaying) pause();
-    else play();
+    if (isPlaying) audio.current?.pause();
+    else void audio.current?.play().catch(() => undefined);
   };
-
   const toggleMute = () => setVolume(volume === 0 ? 1 : 0);
-
   const handleProgressChange = (value: number) => {
-    if (!sound) return;
-    const nextPosition = value * sound.duration();
-    sound.seek(nextPosition);
-    setPosition(nextPosition);
+    if (!audio.current || !duration) return;
+    const element = audio.current;
+    if (!element.seekable.length || element.seekable.end(element.seekable.length - 1) < value * duration) {
+      toast('This stream cannot seek to that point yet.');
+      return;
+    }
+    element.currentTime = value * duration;
+    setPosition(element.currentTime);
   };
-
-  useEffect(() => {
-    if (!sound) return;
-    const interval = setInterval(() => {
-      const nextPosition = sound.seek();
-      if (typeof nextPosition === 'number' && Number.isFinite(nextPosition)) {
-        setPosition(nextPosition);
-      }
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [sound, setPosition]);
-
-  useEffect(() => {
-    dispatch(upsertNowPlayingPlaylist([song]));
-  }, [dispatch, song]);
 
   const transport = (
     <div className="flex items-center justify-center gap-3">
@@ -103,6 +123,43 @@ const PlayerContent: React.FC<PlayerContentProps> = ({ song, songUrl }) => {
 
   return (
     <div className="relative grid h-full grid-cols-[minmax(0,1fr)_auto] gap-1 md:grid-cols-3 md:gap-4">
+      <audio ref={audio} src={songUrl}
+        onLoadedMetadata={({ currentTarget }) => {
+          if (!Number.isFinite(currentTarget.duration)) return;
+          setDuration(currentTarget.duration);
+          if (initialPosition.current > 0 && initialPosition.current < currentTarget.duration) {
+            if (currentTarget.seekable.length && currentTarget.seekable.end(currentTarget.seekable.length - 1) >= initialPosition.current) {
+              currentTarget.currentTime = initialPosition.current;
+            } else {
+              setPosition(0);
+              toast('This stream cannot seek yet. Playing from the beginning.');
+            }
+          }
+        }}
+        onPlaying={() => {
+          if (!active()) return;
+          setIsPlaying(true);
+          recordPlayback(song);
+        }}
+        onPause={({ currentTarget }) => {
+          if (!active()) return;
+          setPosition(currentTarget.ended ? 0 : currentTarget.currentTime);
+          setIsPlaying(false);
+        }}
+        onTimeUpdate={({ currentTarget }) => {
+          if (active() && Math.abs(currentTarget.currentTime - position) >= 0.5) setPosition(currentTarget.currentTime);
+        }}
+        onEnded={() => {
+          if (!active()) return;
+          setIsPlaying(false);
+          setPosition(0);
+          playNext(true);
+        }}
+        onError={() => {
+          if (!active()) return;
+          setIsPlaying(false);
+          onFailure();
+        }} />
       <div className="flex min-w-0 items-center gap-1 lg:gap-3">
         <div className="min-w-0 flex-1"><MediaItem showMetadata={false} data={song} /></div>
         <div className="shrink-0"><AddToPlaylistButton song={song} /></div>
@@ -110,13 +167,14 @@ const PlayerContent: React.FC<PlayerContentProps> = ({ song, songUrl }) => {
       </div>
       <div className="flex items-center gap-1 md:hidden">
         <PlayerControls />
+        <button type="button" aria-label="Next track" onClick={() => playNext()} className="p-1"><AiFillStepForward size={20} /></button>
         <button type="button" onClick={handlePlay} aria-label={isPlaying ? 'Pause' : 'Play'}
           className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500 text-white hover:bg-emerald-400 active:bg-emerald-600"><Icon size={20} /></button>
       </div>
       <div className="hidden min-w-0 flex-col items-center justify-center md:flex">
-        {!isLoaded ? <div role="status" aria-label="Loading audio" className="h-9 w-28 animate-pulse rounded-full bg-neutral-700" /> : transport}
+        {transport}
         <Slider label="Track progress" step={0.001}
-          value={sound?.duration() ? Math.min(1, position / sound.duration()) : 0}
+          value={duration ? Math.min(1, position / duration) : 0}
           onChange={handleProgressChange} styles={{ height: '16px', maxWidth: '300px', cursor: 'pointer' }} />
       </div>
       <div className="hidden min-w-0 items-center justify-end gap-2 md:flex">
