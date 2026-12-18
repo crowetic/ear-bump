@@ -8,6 +8,11 @@ Updates, improvements and fixes for Ear-Bump.
   and protected playback before enabling subscriptions.
 - Continue reviewing legacy recordings whose identity or genre cannot be verified.
 
+## [0.4.2] - 2026-12-18
+
+- The top bar now shows Ear-Bump on every screen. Select the name to return
+  Home or the version at the top left to see the changelog.
+
 ## [0.4.1] - 2026-12-17
 
 - Open Radio on Home to preview and remix up to 25 songs from the catalog,
