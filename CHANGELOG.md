@@ -8,6 +8,18 @@ Updates, improvements and fixes for Ear-Bump.
   and protected playback before enabling subscriptions.
 - Continue reviewing legacy recordings whose identity or genre cannot be verified.
 
+## [0.5.0] - 2026-12-23
+
+- Tap the mini-player artwork or title to expand Now Playing without restarting
+  audio. View artwork, seek on supported streams, control playback, manage the
+  queue and retry unavailable audio. Escape closes the queue before the player.
+- Browse Home, Search, Liked, Playlists and Library from the mobile bottom bar.
+- Open Smart playlists from Search or Playlists. Combine genre, mood, release
+  year and tempo filters, including unknown values. Review publisher and legacy
+  metadata separately. Save named rules per account on this device.
+- Matches reflect available catalog data. Tracks with overlapping identifiers
+  remain visible by publisher, but the queue can hold one per identifier.
+
 ## [0.4.2] - 2026-12-18
 
 - The top bar now shows Ear-Bump on every screen. Select the name to return

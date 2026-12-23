@@ -5,11 +5,12 @@ import type { Song } from '../types';
 import { AudioState, prepareAudio, watchAudio } from '../utils/audioRetrieval';
 import { upcoming } from '../utils/playbackQueue';
 import { resourcePath } from '../utils/songResources';
+import { NowPlaying } from './NowPlaying';
 import PlayerContent from './PlayerContent';
 import { PlayerContentShow } from './PlayerContentShow';
 import PlaybackSession from './PlaybackSession';
 
-const ActiveTrack = ({ song }: { song: Song }) => {
+const ActiveTrack = ({ song, target }: { song: Song; target: HTMLDivElement | null }) => {
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<AudioState>({ percent: 0, ready: song.status?.status === 'READY' });
 
@@ -21,11 +22,11 @@ const ActiveTrack = ({ song }: { song: Song }) => {
   }, [attempt, song]);
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 h-[80px] w-full border-t border-neutral-700/50 bg-neutral-900/95 px-2 py-2 backdrop-blur-md sm:px-4">
+    <div className="relative z-40 shrink-0 h-[80px] w-full border-t border-neutral-700/50 bg-neutral-900/95 px-2 py-2 backdrop-blur-md sm:px-4">
       {state.ready ? (
-        <PlayerContent song={song} songUrl={resourcePath('AUDIO', song.name, song.id)}
+        <PlayerContent target={target} song={song} songUrl={resourcePath('AUDIO', song.name, song.id)}
           onFailure={fail} />
-      ) : <PlayerContentShow song={song} state={state} retry={() => {
+      ) : <PlayerContentShow target={target} song={song} state={state} retry={() => {
         setState({ percent: 0 });
         setAttempt(value => value + 1);
       }} />}
@@ -58,7 +59,9 @@ const Player = () => {
 
   return <>
     <PlaybackSession />
-    {song && <ActiveTrack key={request} song={song} />}
+    {song && <NowPlaying song={song}>
+      {target => <ActiveTrack key={request} song={song} target={target} />}
+    </NowPlaying>}
   </>;
 };
 

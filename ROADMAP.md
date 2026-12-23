@@ -34,12 +34,20 @@ Before releasing, test on a real node with ready, remote, stalled and unavailabl
 - Clear listening history per account from Recently Played. No separate Radio
   history is stored. Verify recommendations and readiness on a live node.
 
+## 0.5 · Now Playing and smart playlists
+
+- Expand the mini-player on desktop or mobile for artwork, queue controls,
+  seeking and retrieval status. Mobile navigation stays below the mini-player.
+- Search and Playlists link to local smart playlists. Saved filters match the
+  current catalog by genre, mood, release year and tempo. Unknown fields and
+  metadata sources are visible. Rules stay on this device per account.
+- Verify on real mobile hosts with a screen reader and hardware media controls.
+  Follow up on queue identity for tracks that share identifiers across publishers.
+
 ## Later milestones
 
 | Target | Listener or creator outcome | Release gate |
 | --- | --- | --- |
-| Upcoming · Now playing | Expand the mobile mini-player, browse with bottom navigation, view artwork and seek from a full-screen player. | Keyboard, screen reader, reduced motion, narrow screens and Q-App base paths work. |
-| 0.5 · Library | Find music by mood, year or tempo, save smart playlists and review missing metadata. | Preserve publisher metadata and QDN identities. Show unknown values and provenance. |
 | 0.6 · Artists | Follow creators and publish multi-track releases with drafts, artwork and credits. | Distinguish artist attribution from uploader identity. Recover interrupted uploads. |
 | 0.7 · Support | Support a verified recipient directly with QORT. | Review recipient binding, fees, explicit confirmation, cancellation and duplicate payments. |
 | 0.8 · Community | Share links, collaborate on playlists and prototype synchronized listening. | Test permissions, moderation, privacy and drift between nodes. |

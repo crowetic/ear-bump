@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import Header from '../../components/Header';
 import Input from '../../components/Input';
@@ -11,6 +12,7 @@ export const Playlists = () => {
   return <div className="h-full w-full overflow-y-auto rounded-lg bg-neutral-900 pb-6">
     <Header>
       <h1 className="mb-4 text-3xl font-semibold text-white">Playlists</h1>
+      <Link className="mb-4 inline-block text-emerald-300 hover:underline" to="/playlists/smart">Smart playlists</Link>
       <Input aria-label="Search playlists" placeholder="Search playlists or publishers" value={query}
         onChange={event => { setQuery(event.target.value); setVisible(60); }} />
     </Header>

@@ -13,7 +13,6 @@ import { RequestQueue } from "../utils/queue";
 
 interface Props {
   children: React.ReactNode;
-  setTheme: (val: string) => void;
 }
 
 export const queueFetchAvatars = new RequestQueue();

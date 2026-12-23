@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import Header from '../../components/Header';
 import SearchInput from '../../components/SearchInput';
 import UnifiedSearchContent from '../../components/UnifiedSearchContent';
@@ -16,6 +17,7 @@ export const Search = () => {
         <div className="mb-2 flex flex-col gap-y-6">
           <h1 className="text-white text-3xl font-semibold">Search</h1>
           <SearchInput />
+          <Link className="text-sm text-emerald-300 hover:underline" to="/playlists/smart">Smart playlists · Filter by mood, year and tempo</Link>
         </div>
       </Header>
       <UnifiedSearchContent query={query} categories={categories} category={category} onCategoryChange={setCategory} />

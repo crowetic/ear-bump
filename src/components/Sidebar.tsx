@@ -1,7 +1,7 @@
 
 import { HiHome } from "react-icons/hi";
 import { BiSearch } from "react-icons/bi";
-import { twMerge } from "tailwind-merge";
+
 import { useLocation } from 'react-router-dom';
 import { TbPlaylist } from "react-icons/tb";
 import {IoMdCloudUpload} from "react-icons/io"
@@ -11,7 +11,7 @@ import Box from "./Box";
 import {AddLibrary} from "./AddLibrary";
 import { useMemo } from "react";
 import { Song } from "../types";
-import usePlayer from "../hooks/usePlayer";
+
 import {AiOutlineFieldTime} from "react-icons/ai"
 
 interface SidebarProps {
@@ -20,13 +20,7 @@ interface SidebarProps {
 }
 
 const Sidebar = ({ children, songs }: SidebarProps) => {
-    const location = useLocation();
-    const pathname = useMemo(()=> {
-
-        return location.pathname
-    }, [location])
-  const player = usePlayer();
-
+  const { pathname } = useLocation();
   const routes = useMemo(() => [
     {
       icon: HiHome,
@@ -67,14 +61,7 @@ const Sidebar = ({ children, songs }: SidebarProps) => {
   ], [pathname]);
 
   return (
-    <div 
-      className={twMerge(`
-        flex 
-        h-full
-        `,
-        player.currentSong && 'h-[calc(100%-80px)]'
-      )}
-    >
+    <div className="flex h-full">
       <div 
         className="
           hidden 

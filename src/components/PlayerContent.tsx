@@ -5,7 +5,9 @@ import { useSelector, useStore } from "react-redux";
 import { BsPauseFill, BsPlayFill } from "react-icons/bs";
 import { HiSpeakerWave, HiSpeakerXMark } from "react-icons/hi2";
 import { AiFillStepBackward, AiFillStepForward } from "react-icons/ai";
-import MediaItem from "./MediaItem";
+import { createPortal } from 'react-dom';
+import { ExpandPlayer } from './NowPlaying';
+import { formatDuration } from '../utils/songMetadata';
 import PlayerControls from "./PlayerControls";
 import Slider from "./Slider";
 import { Song } from "../types";
@@ -17,10 +19,11 @@ import { AddToPlaylistButton } from "./AddToPlayistButton";
 interface PlayerContentProps {
   song: Song;
   songUrl: string;
+  target: HTMLDivElement | null;
   onFailure: () => void;
 }
 
-const PlayerContent: React.FC<PlayerContentProps> = ({ song, songUrl, onFailure }) => {
+const PlayerContent: React.FC<PlayerContentProps> = ({ song, songUrl, onFailure, target }) => {
   const {
     isPlaying, volume, playNext, playPrevious,
     setIsPlaying, setPosition, setVolume, playbackRequest, recordPlayback
@@ -107,11 +110,13 @@ const PlayerContent: React.FC<PlayerContentProps> = ({ song, songUrl, onFailure 
   const handleProgressChange = (value: number) => {
     if (!audio.current || !duration) return;
     const element = audio.current;
-    if (!element.seekable.length || element.seekable.end(element.seekable.length - 1) < value * duration) {
+    const time = value * duration;
+    if (!Array.from({ length: element.seekable.length }, (_, index) => index)
+      .some(index => element.seekable.start(index) <= time && time <= element.seekable.end(index))) {
       toast('This stream cannot seek to that point yet.');
       return;
     }
-    element.currentTime = value * duration;
+    element.currentTime = time;
     setPosition(element.currentTime);
   };
 
@@ -164,16 +169,27 @@ const PlayerContent: React.FC<PlayerContentProps> = ({ song, songUrl, onFailure 
           onFailure();
         }} />
       <div className="flex min-w-0 items-center gap-1 lg:gap-3">
-        <div className="min-w-0 flex-1"><MediaItem playerCover showMetadata={false} data={song} /></div>
+        <ExpandPlayer song={song} ready />
         <div className="shrink-0"><AddToPlaylistButton song={song} /></div>
         <LikeButton songId={song.id} name={song.name} service={song.service} songData={song} />
       </div>
       <div className="flex items-center gap-1 md:hidden">
-        <PlayerControls />
         <button type="button" aria-label="Next track" onClick={() => playNext()} className="p-1"><AiFillStepForward size={20} /></button>
         <button type="button" onClick={handlePlay} aria-label={isPlaying ? 'Pause' : 'Play'}
           className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500 text-white hover:bg-emerald-400 active:bg-emerald-600"><Icon size={20} /></button>
       </div>
+      {target && createPortal(<>
+        <input type="range" min={0} max={duration || 1} step={1} disabled={!duration}
+          className="block h-9 w-full cursor-pointer accent-emerald-400" aria-label="Seek track"
+          aria-valuetext={duration ? `${formatDuration(position)} of ${formatDuration(duration)}` : 'Duration unknown'}
+          value={Math.min(position, duration)} onChange={event => handleProgressChange(event.target.valueAsNumber / duration)} />
+        <div className="mb-3 flex justify-between text-xs tabular-nums text-neutral-300">
+          <span>{formatDuration(position)}</span><span>{duration ? formatDuration(duration) : '–:––'}</span>
+        </div>
+        <div className="[&_button]:h-12 [&_button]:w-12 [&_button]:rounded-full [&_button]:grid [&_button]:place-items-center [&_button:nth-child(2)]:h-16 [&_button:nth-child(2)]:w-16 [&_svg]:h-7 [&_svg]:w-7">
+          {transport}
+        </div>
+      </>, target)}
       <div className="hidden min-w-0 flex-col items-center justify-center md:flex">
         {transport}
         <Slider label="Track progress" step={0.001}
