@@ -1,3 +1,4 @@
+import usePlayer from '../../hooks/usePlayer';
 import Radio from '../../components/Radio';
 import { coverKey } from '../../utils/coverKey';
 import { ResumePlayback } from '../../components/PlaybackSession';
@@ -39,7 +40,7 @@ export const Home = () => {
   const [loading, setLoading] = useState(songListRecent.length === 0);
   const newest = useMemo(() => [...songListRecent].sort((a, b) => (b.created || 0) - (a.created || 0)).slice(0, 10), [songListRecent]);
   const playNewest = useOnPlay(newest);
-  const playRandom = useOnPlay(catalog);
+  const { startTrack } = usePlayer();
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   const firstVisit = (!user?.name || checkedOwner === user.name || myPlaylists.length > 0) && (!user?.address || accountStorageReady) && recentlyPlayed.length === 0 && favoriteList.length === 0 &&
@@ -70,10 +71,11 @@ export const Home = () => {
           <Link to="/playlists" className={tile}><TbPlaylist size={24} className="shrink-0 text-cyan-400" />Your Playlists</Link>
           <button type="button" disabled={catalog.length === 0} onClick={() => {
             const song = catalog[Math.floor(Math.random() * catalog.length)];
-            if (song) playRandom(song.id);
+            if (song) startTrack(song, catalog);
           }} className={`${tile} disabled:opacity-50 disabled:hover:translate-y-0`}><BsShuffle size={24} className="shrink-0 text-teal-400" />Surprise Me</button>
           <Radio key={user?.address} className={tile} />
         </div>
+        <Link to="/following" className="mt-4 inline-flex items-center gap-2 rounded-full bg-emerald-400/10 px-4 py-2 text-sm font-semibold text-emerald-200 hover:bg-emerald-400/20">My artist feed →</Link>
       </Header>
       {!currentSong && accountStorageReady && <ResumePlayback />}
       {firstVisit && <section className="mx-6 my-4 rounded-xl border border-emerald-500/20 bg-gradient-to-r from-emerald-900/30 to-neutral-800/60 p-6">

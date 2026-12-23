@@ -7,10 +7,8 @@ import { RootState } from "../state/store";
 
 
 
-interface ModalProviderProps {
-}
-
-const ModalProvider: React.FC<ModalProviderProps> = () => {
+const ModalProvider = () => {
+  const address = useSelector((state: RootState) => state.auth.user?.address);
   const [isMounted, setIsMounted] = useState(false);
   const newPlaylist = useSelector((state: RootState) => state?.global.newPlayList);
 
@@ -25,7 +23,7 @@ const ModalProvider: React.FC<ModalProviderProps> = () => {
   return (
     <>
      
-      <UploadModal />
+      <UploadModal key={address} />
       {newPlaylist && (
          <UploadPlaylistModal />
       )}

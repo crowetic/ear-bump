@@ -355,6 +355,9 @@ export const globalSlice = createSlice({
       state.favorites = null
       state.favoritesPlaylist = null
       state.favoriteList = []
+      state.songListLibrary = []
+      state.myPlaylists = []
+      state.newPlayList = null
       state.recentlyPlayed = []
       state.lastHistoryRequest = -1
     })

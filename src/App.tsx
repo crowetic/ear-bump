@@ -16,6 +16,7 @@ import { Playlist } from "./pages/Playlist/Playlist";
 import { Newest } from "./pages/Newest/Newest";
 
 import { RecentlyPlayed } from './pages/Home/RecentlyPlayed';
+import { Following } from './pages/Artist/Following';
 import { Artist } from './pages/Artist/Artist';
 import { Album } from './pages/Album/Album';
 import { Changelog } from './pages/Changelog/Changelog';
@@ -38,6 +39,7 @@ function App() {
             <Route path="/playlists" element={<Playlists />} />
             <Route path="/playlists/smart" element={<SmartPlaylists />} />
             <Route path="/playlists/:name/:playlistId" element={<Playlist />} />
+            <Route path="/following" element={<Following />} />
             <Route path="/artist/:name" element={<Artist />} />
             <Route path="/album/:name" element={<Album />} />
             <Route path="/liked" element={<Liked />} />

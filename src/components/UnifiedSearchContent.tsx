@@ -1,3 +1,6 @@
+import { trackKey } from '../utils/radio';
+import { ReleaseGrid } from './ReleaseGrid';
+import { artistPath, discography, knownArtist } from '../utils/artists';
 import usePlaylistSearch from '../hooks/usePlaylistSearch';
 import { playlistKey, publisher } from '../utils/playlistSearch';
 import { coverKey } from '../utils/coverKey';
@@ -35,10 +38,10 @@ const UnifiedSearchContent = ({ query, categories, category, onCategoryChange }:
   const results = useMemo(() => {
     const needle = normalizeName(query);
     const matches = (value: string) => normalizeName(value).includes(needle);
-    const remoteIds = new Set(queriedSongs.map((song) => song.id));
-    const songs = catalog.filter((song) => matches([song.title, artistName(song), song.album || '', song.description || '', songCategory(song), song.mood || '', ...(song.tags || [])].join(' ')) || remoteIds.has(song.id)).sort((a, b) => (Date.parse(songReleaseDate(b) || '') || 0) - (Date.parse(songReleaseDate(a) || '') || 0) || (b.created || 0) - (a.created || 0));
-    const artists = [...new Map(catalog.map((song) => [normalizeName(artistName(song)), artistName(song)])).values()].filter((name) => name && matches(name));
-    const albums = [...new Map(catalog.filter((song) => song.album).map((song) => [normalizeName(song.album || ''), song.album || ''])).values()].filter(matches);
+    const remoteIds = new Set(queriedSongs.map(trackKey));
+    const songs = catalog.filter((song) => matches([song.title, artistName(song), song.album || '', song.description || '', songCategory(song), song.mood || '', ...(song.tags || [])].join(' ')) || remoteIds.has(trackKey(song))).sort((a, b) => (Date.parse(songReleaseDate(b) || '') || 0) - (Date.parse(songReleaseDate(a) || '') || 0) || (b.created || 0) - (a.created || 0));
+    const artists = [...new Map(catalog.map((song) => [normalizeName(artistName(song)), artistName(song)])).values()].filter((name) => knownArtist(name) && matches(name));
+    const albums = discography(catalog).filter(release => matches(release.title) || matches(release.artist));
     return { Songs: songs, Artists: artists, Albums: albums, Playlists: playlists.matches };
   }, [query, catalog, playlists.matches, queriedSongs]);
   const availableCategories = useMemo(() => {
@@ -50,7 +53,7 @@ const UnifiedSearchContent = ({ query, categories, category, onCategoryChange }:
     return [...names].sort(([, left], [, right]) => left.localeCompare(right));
   }, [catalog]);
   const filteredSongs = useMemo(() => results.Songs.filter((song) => category === null || normalizeName(songCategory(song)) === category), [results.Songs, category]);
-  const isLoading = tab === 'Playlists' ? playlists.loading : loading || (tab === 'Songs' && categories.loading);
+  const isLoading = tab === 'Playlists' ? playlists.loading : loading || categories.loading;
   const resultCount = tab === 'Songs' ? filteredSongs.length : results[tab].length;
   const requestMore = tab !== 'Playlists' && hasMore && (categories.loading || Boolean(categories.error));
 
@@ -88,12 +91,13 @@ const UnifiedSearchContent = ({ query, categories, category, onCategoryChange }:
         {resultCount === 0 ? (isLoading ? <div className="px-6"><MediaSkeleton layout="list" count={6} /></div> : <EmptyState icon={BiSearch} title={`No ${tab.toLowerCase()} found`} description={tab === 'Songs' && category !== null ? 'Try another genre, choose All genres, or change your search.' : 'Try a different spelling, artist or title.'} />) : (
           <>
             {tab === 'Songs' && <SearchContent songs={filteredSongs.slice(0, visibleCount)} animate />}
-            {(tab === 'Artists' || tab === 'Albums') && (
+            {tab === 'Albums' && <div className="px-6"><ReleaseGrid releases={results.Albums.slice(0, visibleCount)} /></div>}
+            {tab === 'Artists' && (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 px-6">
-                {(tab === 'Artists' ? results.Artists : results.Albums).map((name, index) => {
-                  const song = catalog.find((item) => normalizeName(tab === 'Artists' ? artistName(item) : item.album || '') === normalizeName(name));
-                  return <BrowseCard key={name} title={name} subtitle={tab === 'Artists' ? 'Artist' : 'Album'}
-                    href={`/${tab === 'Artists' ? 'artist' : 'album'}/${encodeURIComponent(name)}`}
+                {results.Artists.slice(0, visibleCount).map((name, index) => {
+                  const song = catalog.find((item) => normalizeName(artistName(item)) === normalizeName(name));
+                  return <BrowseCard key={name} title={name} subtitle="Artist"
+                    href={artistPath(name)}
                     image={song && covers[coverKey(song.name, song.id)]} index={index} />;
                 })}
               </div>
@@ -108,7 +112,7 @@ const UnifiedSearchContent = ({ query, categories, category, onCategoryChange }:
         )}
       </div>
       {isLoading && resultCount > 0 && <div className="mt-4 px-6"><MediaSkeleton layout="list" count={2} /></div>}
-      {(requestMore || ((tab === 'Songs' || tab === 'Playlists') && resultCount > visibleCount)) && <button type="button" onClick={() => {
+      {(requestMore || resultCount > visibleCount) && <button type="button" onClick={() => {
         setVisibleCount((value) => value + 60);
         if (requestMore) loadMore();
       }} disabled={tab !== 'Playlists' && loading} className="mx-6 mt-5 rounded-full bg-neutral-800 px-4 py-2 text-white disabled:opacity-50">Load more results</button>}

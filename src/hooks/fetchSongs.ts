@@ -54,7 +54,7 @@ export const useFetchSongs = () => {
   const getYourLibrary = useCallback(async (name: string) => {
     try {
       const offset = songListLibrary.length
-      const url = `/arbitrary/resources/search?mode=ALL&service=AUDIO&query=earbump_song_&name=${name}&limit=20&includemetadata=true&offset=${offset}&reverse=true&excludeblocked=true&exactmatchnames=true&includestatus=true`
+      const url = `/arbitrary/resources/search?mode=ALL&service=AUDIO&query=earbump_song_&name=${encodeURIComponent(name)}&limit=20&includemetadata=true&offset=${offset}&reverse=true&excludeblocked=true&exactmatchnames=true&includestatus=true`
       const response = await fetch(url, {
         method: 'GET',
         headers: {
@@ -68,6 +68,7 @@ export const useFetchSongs = () => {
         return { ...details, description: details.description || '', created: song.created || 0,
           updated: song.updated || song.created || 0 };
       }))
+      if (store.getState().auth.user?.address !== accountAddress || store.getState().auth.user?.name !== name) return
       dispatch(upsertMyLibrary(structureData))
 
 
@@ -83,7 +84,7 @@ export const useFetchSongs = () => {
     } catch (error) {
     } finally {
     }
-  }, [songListLibrary, imageCoverHash]);
+  }, [songListLibrary, imageCoverHash, store, accountAddress, dispatch, getImgCover]);
 
 
   const getQueriedSongs = useCallback(async () => {
@@ -245,6 +246,7 @@ export const useFetchSongs = () => {
           id: playlist.identifier
         }
       })
+      if (store.getState().auth.user?.address !== accountAddress || store.getState().auth.user?.name !== username) return
       dispatch(upsertMyPlaylists(structureData))
 
       for (const content of structureData) {
@@ -262,7 +264,7 @@ export const useFetchSongs = () => {
     } catch (error) {
     } finally {
     }
-  }, [myPlaylists, checkAndUpdatePlaylist, dispatch, username]);
+  }, [myPlaylists, checkAndUpdatePlaylist, dispatch, username, accountAddress, store]);
 
   return {
     getRecentSongs,

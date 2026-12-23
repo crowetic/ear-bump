@@ -1,3 +1,4 @@
+import { trackKey } from '../utils/radio';
 import { playlistKey } from '../utils/playlistSearch';
 import { useMemo } from 'react';
 import useCategorySongs from './useCategorySongs';
@@ -39,7 +40,8 @@ export const selectSongCatalog = createSelector(
     for (const song of [...references, ...history, ...recent, ...library, ...queried, ...liked, ...queue]) {
       // Sparse playlist references must not erase richer QDN metadata.
       const populated = Object.fromEntries(Object.entries(songWithoutLegacyMetadata(song)).filter(([, value]) => value !== undefined && value !== ''));
-      songs.set(song.id, { ...songs.get(song.id), ...populated, service: song.service || 'AUDIO' } as Song);
+      const key = trackKey(song);
+      songs.set(key, { ...songs.get(key), ...populated, service: song.service || 'AUDIO' } as Song);
     }
     return [...songs.values()];
   }
@@ -53,7 +55,8 @@ const useSongCatalog = () => {
     const songs = new Map<string, Song>();
     for (const song of [...loaded, ...catalog.songs]) {
       const populated = Object.fromEntries(Object.entries(songWithoutLegacyMetadata(song)).filter(([, value]) => value !== undefined && value !== ''));
-      songs.set(song.id, { ...songs.get(song.id), ...populated } as Song);
+      const key = trackKey(song);
+      songs.set(key, { ...songs.get(key), ...populated } as Song);
     }
     return [...songs.values()].map((song) => applyLegacyGenres(song, legacy.index));
   }, [loaded, catalog.songs, legacy.index]);

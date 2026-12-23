@@ -44,11 +44,21 @@ Before releasing, test on a real node with ready, remote, stalled and unavailabl
 - Verify on real mobile hosts with a screen reader and hardware media controls.
   Follow up on queue identity for tracks that share identifiers across publishers.
 
+## 0.6 · Artist discovery and release preparation
+
+- Artist pages and album search group releases by artist credit and title.
+  Follows use the credited name across publishers and are scoped to the local
+  account. The Home feed orders tracks by QDN upload time.
+- Library supports one reusable album draft per account with common metadata,
+  credits and cover art. Each track still goes through individual review.
+- Verify public track metadata and cover recovery on real Hub installations.
+  Test compilations, shared artist names and different editions of one album.
+
 ## Later milestones
 
 | Target | Listener or creator outcome | Release gate |
 | --- | --- | --- |
-| 0.6 · Artists | Follow creators and publish multi-track releases with drafts, artwork and credits. | Distinguish artist attribution from uploader identity. Recover interrupted uploads. |
+| 0.6.x · Album publishing | Stage multiple tracks with shared artwork, preview the release and resume interrupted uploads. | Reconcile individual resource outcomes before retrying. Preserve identifiers and prevent duplicate publication. |
 | 0.7 · Support | Support a verified recipient directly with QORT. | Review recipient binding, fees, explicit confirmation, cancellation and duplicate payments. |
 | 0.8 · Community | Share links, collaborate on playlists and prototype synchronized listening. | Test permissions, moderation, privacy and drift between nodes. |
 | 0.9 · Backstage | Explore artist groups and encrypted subscriber releases. | Keep Coming Soon until all [private collection gates](docs/private-collections.md) pass independent review. |

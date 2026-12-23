@@ -1,9 +1,5 @@
-import React, { useMemo, useState , useRef, useEffect, useCallback} from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import Header from '../../components/Header'
-import ListItem from '../../components/ListItem'
-import likeImg from '../../assets/img/liked.png'
-import PageContent from '../../components/PageContent'
-import SearchInput from '../../components/SearchInput'
 import { toast } from "react-hot-toast";
 import {IoMdCloudUpload} from "react-icons/io"
 
@@ -13,10 +9,10 @@ import { useFetchSongs } from '../../hooks/fetchSongs'
 import { useSelector } from 'react-redux'
 import { RootState } from '../../state/store'
 import useUploadModal from '../../hooks/useUploadModal'
-import useOnPlay from '../../hooks/useOnPlay'
 import { MyPlaylists } from '../Playlists/MyPlaylists'
 export const Library = () => {
-  const initialFetch = useRef(false)
+  const initialFetch = useRef<string>()
+  const address = useSelector((state: RootState) => state.auth.user?.address);
   const username = useSelector((state: RootState) => state?.auth?.user?.name);
   const songListLibrary = useSelector((state: RootState) => state?.global.songListLibrary);
   const [mode, setMode] = useState<string>('songs')
@@ -38,18 +34,19 @@ export const Library = () => {
     try {
       if(!username) return
       await getYourLibrary(username)
-      initialFetch.current = true
-    } catch (error) {
-      
+
+    } catch {
+      toast.error('Could not load your library.');
     }
   }, [username, getYourLibrary])
 
   useEffect(()=> {
-    if(username && !initialFetch.current){
+    if(username && address && initialFetch.current !== address){
+      initialFetch.current = address
       fetchMyLibrary()
     }
 
-  }, [username])
+  }, [username, address, fetchMyLibrary])
   return (
  
     <div 
@@ -63,6 +60,7 @@ export const Library = () => {
     "
   >
     <Header>
+    <button type="button" className="rounded-full border border-emerald-400 px-4 py-2 text-sm text-emerald-200" onClick={onClick}>Add song or use album draft</button>
     <div className="mt-5 mb-5">
          <button
                   className={ `${mode === 'songs' ? 'bg-emerald-500 text-white hover:bg-emerald-400 active:bg-emerald-600' : 'bg-neutral-800 text-neutral-300 hover:bg-neutral-700'} px-4 py-2 rounded-full mr-3` }
@@ -78,7 +76,7 @@ export const Library = () => {
                  </button>
            </div>
       {mode === 'playlists' && (
-       <MyPlaylists />
+       <MyPlaylists key={address} />
       )}
       {mode === 'songs' && (
         <>

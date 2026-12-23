@@ -8,6 +8,22 @@ Updates, improvements and fixes for Ear-Bump.
   and protected playback before enabling subscriptions.
 - Continue reviewing legacy recordings whose identity or genre cannot be verified.
 
+## [0.6.0] - 2026-12-23
+
+- Browse artist discographies and follow artist credits on this device. Open
+  My artist feed from Home for the newest QDN uploads across publishers.
+  Shared artist names can match more than one performer. Artist follows leave
+  your node’s publisher mirroring settings unchanged.
+- Albums with the same title are separated by artist credit. Older album links
+  offer a choice when several credits match. Artists and albums load the catalog
+  on direct visits. The queue still plays one track per identifier.
+- Open Add song from Library on mobile or desktop. Save one reusable album
+  draft per account with shared artwork, credits and release details. Add track
+  and disc numbers and review credits on the album page. Select audio and
+  approve each public track separately. Audio files are never saved in drafts.
+- Switching accounts clears the previous Library list. If Hub times out during
+  publication, check its status before trying again to avoid duplicate uploads.
+
 ## [0.5.0] - 2026-12-23
 
 - Tap the mini-player artwork or title to expand Now Playing without restarting
