@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useState, useRef, useEffect, useCallback } from 'react'
 import Header from '../../components/Header'
 import { toast } from "react-hot-toast";
@@ -60,6 +61,7 @@ export const Library = () => {
     "
   >
     <Header>
+    <Link to="/library/publish" className="mb-3 mr-3 inline-block rounded-full bg-emerald-400 px-4 py-2 text-sm font-semibold text-black">Publish album</Link>
     <button type="button" className="rounded-full border border-emerald-400 px-4 py-2 text-sm text-emerald-200" onClick={onClick}>Add song or use album draft</button>
     <div className="mt-5 mb-5">
          <button

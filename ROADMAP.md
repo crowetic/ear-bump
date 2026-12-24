@@ -54,12 +54,21 @@ Before releasing, test on a real node with ready, remote, stalled and unavailabl
 - Verify public track metadata and cover recovery on real Hub installations.
   Test compilations, shared artist names and different editions of one album.
 
+## 0.7 · Multi-track publishing
+
+- Library stages a disc at a time with shared artwork and release metadata,
+  natural filename ordering, manual ordering and per-track review.
+- Save and review creates the local recovery record. Each resource keeps its
+  identifier across retries. Confirmations and QDN search results narrow the
+  next request. An absent search result can still mean indexing is pending.
+- Verify fees, denial, partial failure and indexing delays with a test publisher
+  on a live Hub before release. See [publishing checks](docs/album-publishing.md).
+
 ## Later milestones
 
 | Target | Listener or creator outcome | Release gate |
 | --- | --- | --- |
-| 0.6.x · Album publishing | Stage multiple tracks with shared artwork, preview the release and resume interrupted uploads. | Reconcile individual resource outcomes before retrying. Preserve identifiers and prevent duplicate publication. |
-| 0.7 · Support | Support a verified recipient directly with QORT. | Review recipient binding, fees, explicit confirmation, cancellation and duplicate payments. |
+| Upcoming · Support | Support a verified recipient directly with QORT. | Review recipient binding, fees, explicit confirmation, cancellation and duplicate payments. |
 | 0.8 · Community | Share links, collaborate on playlists and prototype synchronized listening. | Test permissions, moderation, privacy and drift between nodes. |
 | 0.9 · Backstage | Explore artist groups and encrypted subscriber releases. | Keep Coming Soon until all [private collection gates](docs/private-collections.md) pass independent review. |
 | 1.0 · Release | Listen reliably across supported Qortal hosts. | Complete compatibility, accessibility, performance, recovery and [publication checks](docs/catalog-maintenance.md). |

@@ -1,18 +1,12 @@
-
-import { TbPlaylist } from "react-icons/tb";
+import { Link } from 'react-router-dom';
+import { FiDisc } from 'react-icons/fi';
 import { AiOutlinePlus } from "react-icons/ai";
 import { toast } from "react-hot-toast";
-import MediaItem from "./MediaItem";
 import { Song } from "../types";
 import useUploadModal from "../hooks/useUploadModal";
 import useUploadPlaylistModal from "../hooks/useUploadPlaylistModal";
-import useOnPlay from "../hooks/useOnPlay";
-import { useCallback, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../state/store";
-import { useFetchSongs } from "../hooks/fetchSongs";
-import LazyLoad from "./common/LazyLoad";
-import { FcMusic } from "react-icons/fc"
 import { BsMusicNoteList, BsMusicNote } from "react-icons/bs"
 import { setNewPlayList } from "../state/features/globalSlice";
 import Portal from "./common/Portal";
@@ -21,9 +15,7 @@ interface LibraryProps {
   songs: Song[];
 }
 
-export const AddLibrary: React.FC<LibraryProps> = ({
-  songs
-}) => {
+export const AddLibrary: React.FC<LibraryProps> = () => {
   const username = useSelector((state: RootState) => state?.auth?.user?.name);
   const newPlaylist = useSelector((state: RootState) => state?.global.newPlayList);
 
@@ -60,6 +52,9 @@ export const AddLibrary: React.FC<LibraryProps> = ({
 
       <div className="flex flex-col">
         <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-neutral-500">Create</p>
+        <Link to="/library/publish" className="mx-3 mt-1 flex items-center gap-2 rounded-lg bg-emerald-400/10 px-3 py-3 font-semibold text-emerald-300 hover:bg-emerald-400/20">
+          <FiDisc size={20} /> Publish album
+        </Link>
         <div className="flex items-center justify-between px-5 pt-4">
           <div className="inline-flex items-center gap-x-2">
             <BsMusicNote className="text-neutral-400" size={20} />

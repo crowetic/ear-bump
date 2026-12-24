@@ -6,14 +6,14 @@ import { albumNumber, AlbumDraft, draftKey, validateDraft, withDeadline } from '
 import { readScopedStorage, updateScopedStorage } from '../utils/scopedStorage';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
-import Compressor from 'compressorjs';
+import { imageDataUrl } from '../utils/uploadArtwork';
 import { useDispatch, useSelector, useStore } from 'react-redux';
 import Modal from './Modal';
 import Input from './Input';
 import Button from './Button';
 import useUploadModal from '../hooks/useUploadModal';
 import { RootState } from '../state/store';
-import { toBase64, objectToBase64 } from '../utils/toBase64';
+import { objectToBase64 } from '../utils/toBase64';
 import { addNewSong, setImageCoverHash } from '../state/features/globalSlice';
 import { compactSongDescription, readAudioDuration } from '../utils/publishSongMetadata';
 import { isoDate } from '../utils/songMetadata';
@@ -39,17 +39,6 @@ interface UploadFields {
   image: FileList;
 }
 
-const compressImage = (image: File) => new Promise<Blob>((resolve, reject) => {
-  new Compressor(image, { quality: 0.6, maxWidth: 300, mimeType: 'image/webp', success: resolve, error: reject });
-});
-
-const prepareArtwork = async (file: File) => {
-  const data = await toBase64(new File([await compressImage(file)], 'cover.webp', { type: 'image/webp' }));
-  if (typeof data !== 'string') throw new Error('Invalid image.');
-  return data;
-};
-
-const imageDataUrl = (file: File) => withDeadline(prepareArtwork(file), 30000, 'Cover preparation timed out.');
 const storageTimeout = 'Album draft storage timed out. Reopen to check the saved draft.';
 
 const UploadModal = () => {

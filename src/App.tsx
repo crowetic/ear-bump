@@ -19,6 +19,7 @@ import { RecentlyPlayed } from './pages/Home/RecentlyPlayed';
 import { Following } from './pages/Artist/Following';
 import { Artist } from './pages/Artist/Artist';
 import { Album } from './pages/Album/Album';
+import { PublishAlbum } from "./pages/Album/PublishAlbum";
 import { Changelog } from './pages/Changelog/Changelog';
 import { PrivateCollections } from './pages/PrivateCollections/PrivateCollections';
 
@@ -44,6 +45,7 @@ function App() {
             <Route path="/album/:name" element={<Album />} />
             <Route path="/liked" element={<Liked />} />
             <Route path="/library" element={<Library />} />
+            <Route path="/library/publish" element={<PublishAlbum />} />
             <Route path="/newest" element={<Newest />} />
           </Routes>
         </Layout>

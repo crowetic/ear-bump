@@ -8,6 +8,20 @@ Updates, improvements and fixes for Ear-Bump.
   and protected playback before enabling subscriptions.
 - Continue reviewing legacy recordings whose identity or genre cannot be verified.
 
+## [0.7.0] - 2026-12-23
+
+- Select Publish album in Library or the desktop sidebar. Choose multiple
+  audio files, edit titles, reorder tracks and flag explicit songs. Reuse an
+  album draft, choose shared artwork or use the first track’s embedded cover.
+- Save and review the track list, publisher, resource count and estimated QDN
+  fees before sending one public batch to Hub. Each track has its own audio,
+  metadata and thumbnail under the same identifier.
+- Resume one saved release per account and publisher on this device. Reattach
+  original audio when needed. Check QDN and review unconfirmed resources
+  before retrying. Indexing can lag and retries can cost additional fees.
+  Clearing a local release cannot cancel or reverse publication. Batch publishing
+  needs a secure browser context with Web Locks and Web Crypto.
+
 ## [0.6.0] - 2026-12-23
 
 - Browse artist discographies and follow artist credits on this device. Open
